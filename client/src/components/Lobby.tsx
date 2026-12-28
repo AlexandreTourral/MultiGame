@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useGameStore } from '../store/gameStore';
-import { createRoom, joinRoom, requestGameState } from '../socket/useSocket';
+import { createRoom, joinRoom, leaveRoom, requestGameState } from '../socket/useSocket';
 import { getSocketServerUrl } from '../socket/socket';
 
 export function Lobby() {
@@ -36,6 +36,7 @@ export function Lobby() {
             <span className="code">{roomId}</span>
           </div>
           <p className="hint">Partage ce code avec ton adversaire</p>
+          <button className="leave-btn" onClick={leaveRoom}>Annuler</button>
         </div>
       </div>
     );

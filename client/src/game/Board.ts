@@ -67,7 +67,14 @@ export class Board {
   private W() { return this.app.screen.width; }
   private H() { return this.app.screen.height; }
 
+  /** Redessine tout aux nouvelles dimensions (rotation du téléphone, fenêtre redimensionnée). */
+  resize() {
+    this.drawBackground();
+    if (this.state && this.playerId) this.update(this.state, this.playerId);
+  }
+
   private drawBackground() {
+    this.bgLayer.removeChildren();
     const bg = new Graphics();
     bg.rect(0, 0, this.W(), this.H());
     bg.fill(0x080810);
@@ -131,12 +138,13 @@ export class Board {
       return;
     }
 
-    const maxVisible = Math.floor((W - 80) / (CARD_WIDTH + 8));
+    // Toujours montrer les 5 cartes prenables, quitte à les superposer sur petit écran
+    const maxVisible = Math.max(5, Math.floor((W - 80) / (CARD_WIDTH + 8)));
     const showFrom = Math.max(0, line.length - maxVisible);
     const visible = line.slice(showFrom);
 
-    const spacing = CARD_WIDTH + 8;
-    const totalW = visible.length * spacing - 8;
+    const spacing = Math.min(CARD_WIDTH + 8, (W - 32 - CARD_WIDTH) / Math.max(1, visible.length - 1));
+    const totalW = (visible.length - 1) * spacing + CARD_WIDTH;
     const startX = W / 2 - totalW / 2;
 
     if (showFrom > 0) {
@@ -145,7 +153,7 @@ export class Board {
         style: new TextStyle({ fontFamily: 'Arial', fontSize: 10, fill: 0x5c5c82, fontStyle: 'italic' }),
       });
       older.anchor.set(0, 0.5);
-      older.position.set(16, lineY + CARD_HEIGHT / 2);
+      older.position.set(16, lineY + CARD_HEIGHT + 10);
       this.lineContainer.addChild(older);
     }
 
@@ -170,7 +178,7 @@ export class Board {
     if (line.length >= 2) {
       const bracketStart = Math.max(0, visible.length - 5);
       const bracketX = startX + bracketStart * spacing - 2;
-      const bracketW = Math.min(5, visible.length) * spacing - 6;
+      const bracketW = (Math.min(5, visible.length) - 1) * spacing + CARD_WIDTH + 4;
 
       const bracketBg = new Graphics();
       bracketBg.roundRect(bracketX, lineY - 18, bracketW, 14, 3);
@@ -472,7 +480,7 @@ export class Board {
         label: canTake
           ? `Prendre les ${Math.min(5, this.state.line.length)} dernières cartes`
           : me.hasTakenThisRound
-          ? 'Déjà pris ce tour'
+          ? 'Déjà pris cette manche'
           : 'Ligne vide',
         enabled: canTake,
         action: () => { sendAction({ type: 'TAKE_CARDS' }); },
@@ -481,10 +489,9 @@ export class Board {
       },
     ];
 
-    let totalW = 0;
     const btnW = 220;
     const gap = 16;
-    totalW = buttons.length * btnW + (buttons.length - 1) * gap;
+    const totalW = buttons.length * btnW + (buttons.length - 1) * gap;
     const startX = W / 2 - totalW / 2;
 
     buttons.forEach((btn, i) => {

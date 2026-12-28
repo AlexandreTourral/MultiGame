@@ -17,8 +17,10 @@ export function GameBoard() {
 
     pixi.init(containerRef.current).then(() => {
       if (cancelled) return;
-      if (gameState && playerId) {
-        pixi.updateState(gameState, playerId);
+      // Relire le store : l'état a pu changer pendant l'initialisation
+      const latest = useGameStore.getState();
+      if (latest.gameState && latest.playerId) {
+        pixi.updateState(latest.gameState, latest.playerId);
       }
     });
 

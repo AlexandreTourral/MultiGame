@@ -1,25 +1,18 @@
 import { useGameStore } from '../store/gameStore';
-import { socket } from '../socket/socket';
+import { leaveRoom } from '../socket/useSocket';
 import { SOUTIEN_LABELS, SOUTIEN_VALUES_DISPLAY } from '../game/constants';
 import type { SoutienType } from '@district-noir/shared';
 
 const SOUTIEN_ORDER: SoutienType[] = ['INFORMATEUR', 'PICKPOCKET', 'SBIRE', 'CAID'];
 
 export function GameOver() {
-  const { gameState, playerId, winnerId, instantWin, reset } = useGameStore();
+  const { gameState, playerId, winnerId, instantWin } = useGameStore();
   if (!gameState) return null;
 
   const me = gameState.players.find((p) => p.id === playerId);
   const opponent = gameState.players.find((p) => p.id !== playerId);
   const iWon = winnerId === playerId;
   const isTie = winnerId === null;
-
-  const handleReplay = () => {
-    reset();
-    // Ne pas appeler socket.disconnect() : avec autoConnect:false, aucun reconnect automatique —
-    // le socket ne reviendrait jamais seul et créer/rejoindre une salle échouerait silencieusement.
-    if (!socket.connected) socket.connect();
-  };
 
   return (
     <div className="gameover-overlay">
@@ -61,25 +54,25 @@ export function GameOver() {
         )}
 
         <div className="score-summary">
-          {[me, opponent].map((p, i) => (
+          {[me, opponent].map((p) => (
             p && (
               <div key={p.id} className={`score-block ${p.id === winnerId ? 'winner-block' : ''}`}>
                 <div className="score-name">{p.name} {p.id === playerId ? '(toi)' : ''}</div>
                 {!instantWin && p.finalScore && (
                   <div className="score-breakdown">
-                    <span>Soutien: <strong>{p.finalScore.soutienScores.reduce((s, ss) => s + (ss.winner === i ? ss.value : 0), 0)}pts</strong></span>
+                    <span>Soutien: <strong>{p.finalScore.soutienScores.reduce((s, ss) => s + (ss.winner !== null && gameState.players[ss.winner]?.id === p.id ? ss.value : 0), 0)}pts</strong></span>
                     {p.finalScore.serieBonus > 0 && <span>Séries: <strong>+{p.finalScore.serieBonus}pts</strong></span>}
                     {p.finalScore.alliancePoints > 0 && <span>Alliances: <strong>+{p.finalScore.alliancePoints}pts</strong></span>}
                     {p.finalScore.trahisonPoints < 0 && <span>Trahisons: <strong className="negative">{p.finalScore.trahisonPoints}pts</strong></span>}
                   </div>
                 )}
-                <div className="score-total">{p.score} pts</div>
+                {!instantWin && <div className="score-total">{p.score} pts</div>}
               </div>
             )
           ))}
         </div>
 
-        <button className="btn btn-primary replay-btn" onClick={handleReplay}>
+        <button className="btn btn-primary replay-btn" onClick={leaveRoom}>
           Rejouer
         </button>
       </div>

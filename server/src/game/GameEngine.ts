@@ -20,7 +20,6 @@ const TAKE_COUNT = 5;
 const MAX_ROUNDS = 4;
 const VILLE_WIN_COUNT = 3;
 const SERIE_BONUS = 5;
-const SERIE_SIZE = 4;
 
 const SOUTIEN_TYPES: SoutienType[] = ['INFORMATEUR', 'PICKPOCKET', 'SBIRE', 'CAID'];
 
@@ -215,9 +214,8 @@ export class GameEngine {
     p1.actionsRemainingThisRound = ACTIONS_PER_ROUND;
     p2.actionsRemainingThisRound = ACTIONS_PER_ROUND;
 
-    // Switch first player
-    this.state.currentPlayerId =
-      this.state.currentPlayerId === p1.id ? p2.id : p1.id;
+    // Le jeton change de camp : le 1er joueur commence les manches impaires, le 2e les manches paires
+    this.state.currentPlayerId = this.state.round % 2 === 1 ? p1.id : p2.id;
 
     this.state.lastAction = `Manche ${this.state.round} — Nouvelle donne !`;
   }
@@ -238,7 +236,7 @@ export class GameEngine {
     } else if (p2.score > p1.score) {
       this.state.winner = p2.id;
     } else {
-      // Tiebreaker: majority of CAÏD (value 8), then LIEUTENANT (value 6)
+      // Tiebreaker: majority of CAÏD (8), puis SBIRE (7), PICKPOCKET (6), INFORMATEUR (5)
       this.state.winner = this.tiebreak(p1, p2);
     }
   }
@@ -271,11 +269,12 @@ export class GameEngine {
       });
     }
 
-    // Bonus for sets of 4 different SOUTIEN types (where player has at least 1)
-    const typesWithCards = SOUTIEN_TYPES.filter(
-      (t) => player.collected.some((c) => c.type === 'SOUTIEN' && c.soutienType === t)
-    ).length;
-    const seriesCount = Math.floor(typesWithCards / SERIE_SIZE);
+    // Chaque série complète des 4 Soutiens différents rapporte le bonus : le type le plus rare fixe leur nombre
+    const seriesCount = Math.min(
+      ...SOUTIEN_TYPES.map(
+        (t) => player.collected.filter((c) => c.type === 'SOUTIEN' && c.soutienType === t).length
+      )
+    );
     const serieBonus = seriesCount * SERIE_BONUS;
 
     const alliancePoints = player.collected
