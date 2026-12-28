@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import type { PublicPlayerState } from '@district-noir/shared';
 import { SOUTIEN_LABELS } from '@district-noir/shared';
 import { useGameStore } from '../store/gameStore';
-import { socket } from '../socket/socket';
+import { leaveRoom } from '../socket/useSocket';
 import { SOUTIEN_ORDER } from '../game/cards';
 import { summarizeHarvest } from '../game/score';
 import { useCountUp } from '../hooks/useCountUp';
@@ -16,7 +16,7 @@ const REVEAL_DELAY_MS = 1400;
 const ROW_STEP_MS = 350;
 
 export function GameOver() {
-  const { gameState, playerId, winnerId, instantWin, reset } = useGameStore();
+  const { gameState, playerId, winnerId, instantWin } = useGameStore();
   const [revealed, setRevealed] = useState(false);
 
   useEffect(() => {
@@ -29,20 +29,14 @@ export function GameOver() {
   if (!revealed || !me || !opponent) return null;
 
   const outcome = winnerId === null ? 'tie' : winnerId === playerId ? 'win' : 'lose';
-  const handleReplay = () => {
-    reset();
-    // Ne pas appeler socket.disconnect() : avec autoConnect:false, aucun reconnect automatique —
-    // le socket ne reviendrait jamais seul et créer/rejoindre une salle échouerait silencieusement.
-    if (!socket.connected) socket.connect();
-  };
 
   const title = { win: 'Victoire', lose: 'Défaite', tie: 'Égalité' }[outcome];
   const buttons = (
     <div className="gameover__actions">
-      <button type="button" className="btn btn--primary" onClick={handleReplay}>
+      <button type="button" className="btn btn--primary" onClick={leaveRoom}>
         Rejouer
       </button>
-      <Link className="btn btn--secondary" to="/" onClick={reset}>
+      <Link className="btn btn--secondary" to="/" onClick={leaveRoom}>
         Bibliothèque
       </Link>
     </div>

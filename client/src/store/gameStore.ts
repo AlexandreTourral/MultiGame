@@ -26,11 +26,28 @@ interface GameStore {
   reset: () => void;
 }
 
+const SESSION_KEY = 'district-noir-session';
+
+type SavedSession = Pick<GameStore, 'roomId' | 'playerId' | 'playerName'>;
+
+/** Partie en cours avant un rechargement de la page (fréquent sur mobile quand l'onglet est mis en veille). */
+function loadSession(): SavedSession | null {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(SESSION_KEY) ?? 'null') as SavedSession | null;
+    return saved?.roomId && saved.playerId ? saved : null;
+  } catch {
+    return null;
+  }
+}
+
+const savedSession = loadSession();
+
 export const useGameStore = create<GameStore>((set) => ({
-  lobbyPhase: 'HOME',
-  roomId: null,
-  playerId: null,
-  playerName: '',
+  // Avec une session sauvegardée, le socket demande la reconnexion dès qu'il est connecté
+  lobbyPhase: savedSession ? 'WAITING' : 'HOME',
+  roomId: savedSession?.roomId ?? null,
+  playerId: savedSession?.playerId ?? null,
+  playerName: savedSession?.playerName ?? '',
   gameState: null,
   errorMessage: null,
   winnerId: null,
@@ -38,8 +55,21 @@ export const useGameStore = create<GameStore>((set) => ({
   opponentDisconnected: false,
 
   setPlayerName: (name) => set({ playerName: name }),
-  setRoom: (roomId, playerId) => set({ roomId, playerId, lobbyPhase: 'WAITING' }),
-  setGameState: (state) => set({ gameState: state, lobbyPhase: 'PLAYING', opponentDisconnected: false }),
+  setRoom: (roomId, playerId) =>
+    set((s) =>
+      // Reconnexion en pleine partie : on garde le plateau affiché
+      s.roomId === roomId && s.gameState
+        ? { playerId }
+        : {
+            roomId,
+            playerId,
+            lobbyPhase: 'WAITING',
+            gameState: null,
+            errorMessage: null,
+            opponentDisconnected: false,
+          },
+    ),
+  setGameState: (state) => set({ gameState: state, lobbyPhase: 'PLAYING' }),
   setLobbyPhase: (phase) => set({ lobbyPhase: phase }),
   setError: (message) => set({ errorMessage: message }),
   setGameOver: (winnerId, state) => set({ winnerId, gameState: state, lobbyPhase: 'GAME_OVER', instantWin: state.instantWin }),
@@ -69,3 +99,15 @@ export const useGameStore = create<GameStore>((set) => ({
       opponentDisconnected: false,
     }),
 }));
+
+useGameStore.subscribe(({ lobbyPhase, roomId, playerId, playerName }) => {
+  try {
+    if (roomId && playerId && (lobbyPhase === 'WAITING' || lobbyPhase === 'PLAYING')) {
+      sessionStorage.setItem(SESSION_KEY, JSON.stringify({ roomId, playerId, playerName }));
+    } else {
+      sessionStorage.removeItem(SESSION_KEY);
+    }
+  } catch {
+    // Stockage indisponible : la partie reste jouable, sans reprise après rechargement
+  }
+});

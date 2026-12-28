@@ -10,6 +10,8 @@ export interface ServerToClientEvents {
   error: (data: { message: string }) => void;
   player_disconnected: (data: { playerId: string }) => void;
   opponent_reconnected: () => void;
+  /** L'adversaire a quitté la partie pour de bon : elle ne peut plus reprendre. */
+  opponent_left: () => void;
 }
 
 export interface ClientToServerEvents {

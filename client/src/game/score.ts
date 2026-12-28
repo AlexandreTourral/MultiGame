@@ -28,7 +28,7 @@ export function summarizeHarvest(mine: Card[], theirs: Card[]): HarvestSummary {
       return [type, { count, points: count > countSoutien(theirs, type) ? SOUTIEN_VALUES[type] : 0 }];
     }),
   ) as HarvestSummary['soutiens'];
-  const serie = SOUTIEN_ORDER.every((type) => soutiens[type].count > 0) ? SERIE_BONUS : 0;
+  const serie = Math.min(...SOUTIEN_ORDER.map((type) => soutiens[type].count)) * SERIE_BONUS;
   const alliance = bonus(mine, 'ALLIANCE');
   const trahison = bonus(mine, 'TRAHISON');
   const majorities = SOUTIEN_ORDER.reduce((sum, type) => sum + soutiens[type].points, 0);

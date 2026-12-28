@@ -8,7 +8,7 @@ import { RulesScreen } from './RulesScreen';
 import { WaitingRoom } from './WaitingRoom';
 
 export function Lobby() {
-  const { playerName, setPlayerName, errorMessage, setError, roomId, lobbyPhase, reset } = useGameStore();
+  const { playerName, setPlayerName, errorMessage, setError, roomId, lobbyPhase } = useGameStore();
   const [searchParams] = useSearchParams();
   // Un lien d'invitation (?code=ABC123) ouvre directement l'écran pour rejoindre.
   const invitedCode = searchParams.get('code')?.toUpperCase() ?? '';
@@ -21,11 +21,7 @@ export function Lobby() {
   }, [lobbyPhase]);
 
   if (lobbyPhase === 'WAITING' && roomId) {
-    const cancel = () => {
-      leaveRoom();
-      reset();
-    };
-    return <WaitingRoom code={roomId} errorMessage={errorMessage} onCancel={cancel} />;
+    return <WaitingRoom code={roomId} errorMessage={errorMessage} onCancel={leaveRoom} />;
   }
 
   const goHome = () => {

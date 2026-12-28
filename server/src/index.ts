@@ -26,6 +26,8 @@ io.on('connection', (socket) => {
   console.log(`[+] Connexion: ${socket.id}`);
 
   socket.on('create_room', ({ playerName }) => {
+    // Sans ça, l'ancienne room continuerait d'envoyer ses événements à ce joueur
+    handleLeave(socket.id);
     const { roomId, playerId } = roomManager.createRoom(socket.id, playerName);
     socket.join(roomId);
     socket.emit('room_created', { roomId, playerId });
@@ -42,11 +44,14 @@ io.on('connection', (socket) => {
       });
       return;
     }
+    // Double envoi : ce joueur est déjà dans cette room
+    if (roomManager.getRoomIdBySocket(socket.id) === code) return;
     if (room.players.length >= 2) {
       socket.emit('error', { message: 'Cette partie est déjà complète.' });
       return;
     }
 
+    handleLeave(socket.id);
     const result = roomManager.joinRoom(socket.id, code, playerName);
     if (!result) return;
 
@@ -71,6 +76,12 @@ io.on('connection', (socket) => {
         } else {
           console.warn(`[GAME] Socket introuvable pour ${socketId} — game_started non envoyé`);
         }
+      }
+
+      // L'hôte a pu décrocher en attendant (ex. onglet mis en veille pendant l'envoi du code)
+      const host = room.players.find((p) => p.id !== result.playerId);
+      if (host && !host.connected) {
+        socket.emit('player_disconnected', { playerId: host.id });
       }
     }
   });
@@ -130,6 +141,9 @@ io.on('connection', (socket) => {
         socket.emit('game_over', { winnerId: roomManager.getWinner(code), state });
       } else {
         socket.emit('game_started', state);
+        const other = roomManager.getRoom(code)?.players.find((p) => p.id !== playerId);
+        if (other?.connected) socket.emit('opponent_reconnected');
+        else if (other) socket.emit('player_disconnected', { playerId: other.id });
       }
     }
 
@@ -200,13 +214,9 @@ function handleDisconnect(socketId: string) {
 }
 
 function handleLeave(socketId: string) {
-  const result = roomManager.disconnectSocket(socketId);
-  if (!result) return;
-  const { roomId, otherSocketId } = result;
-  roomManager.deleteRoom(roomId);
-  if (otherSocketId) {
-    const otherSocket = io.sockets.sockets.get(otherSocketId);
-    otherSocket?.emit('player_disconnected', { playerId: socketId });
+  const result = roomManager.leaveRoom(socketId);
+  if (result?.ongoing && result.otherSocketId) {
+    io.sockets.sockets.get(result.otherSocketId)?.emit('opponent_left');
   }
 }
 

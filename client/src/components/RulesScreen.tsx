@@ -18,7 +18,7 @@ const SCORING: { card: Card; title: string; text: string }[] = [
   {
     card: { id: 's2', type: 'SOUTIEN', soutienType: 'PICKPOCKET' },
     title: 'Série',
-    text: 'Au moins une carte de chacune des 4 familles : +5.',
+    text: 'Chaque lot complet des 4 familles : +5.',
   },
   { card: { id: 's3', type: 'ALLIANCE', pointValue: 3 }, title: 'Alliances', text: '+2, +3 ou +4 par carte.' },
   { card: { id: 's4', type: 'TRAHISON', pointValue: -2 }, title: 'Trahisons', text: '−1, −2 ou −3 par carte.' },

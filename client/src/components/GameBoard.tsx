@@ -30,7 +30,7 @@ export function GameBoard() {
 }
 
 function Table({ latest, playerId }: { latest: PublicGameState; playerId: string }) {
-  const { errorMessage, opponentDisconnected, reset } = useGameStore();
+  const { errorMessage, opponentDisconnected } = useGameStore();
   const { state, stage } = useStagedGame(latest);
   const isWide = useMediaQuery(WIDE_TABLE);
   const boardRef = useRef<HTMLDivElement>(null);
@@ -62,10 +62,6 @@ function Table({ latest, playerId }: { latest: PublicGameState; playerId: string
   const takeCards = () => {
     setPickedId(null);
     sendAction({ type: 'TAKE_CARDS' });
-  };
-  const leave = () => {
-    leaveRoom();
-    reset();
   };
 
   const headline = isOver
@@ -166,7 +162,7 @@ function Table({ latest, playerId }: { latest: PublicGameState; playerId: string
           onClose={() => setHarvestOpen(false)}
         />
       )}
-      {opponentDisconnected && !isOver && <DisconnectSheet opponentName={opponent.name} onLeave={leave} />}
+      {opponentDisconnected && !isOver && <DisconnectSheet opponentName={opponent.name} onLeave={leaveRoom} />}
     </div>
   );
 }
