@@ -35,9 +35,7 @@ export function buildDeck(): Card[] {
   for (let i = 0; i < 3; i++) cards.push({ id: uuidv4(), type: 'TRAHISON', pointValue: -3 });
 
   // 3 VILLE
-  cards.push({ id: uuidv4(), type: 'VILLE' });
-  cards.push({ id: uuidv4(), type: 'VILLE' });
-  cards.push({ id: uuidv4(), type: 'VILLE' });
+  for (const variant of [1, 2, 3] as const) cards.push({ id: uuidv4(), type: 'VILLE', variant });
 
   return shuffle(cards);
 }

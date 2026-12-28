@@ -5,6 +5,9 @@ import { socket } from '../../socket/socket';
 import { Lobby } from '../../components/Lobby';
 import { GameBoard } from '../../components/GameBoard';
 import { GameOver } from '../../components/GameOver';
+import '../../styles/lobby.css';
+import '../../styles/table.css';
+import '../../styles/gameover.css';
 
 export default function DistrictNoirApp() {
   useSocketInit();

@@ -1,3 +1,6 @@
+import type { ComponentType } from 'react';
+import { DistrictNoirCover } from './district-noir/Cover';
+
 export type GameEntry = {
   id: string;
   title: string;
@@ -5,6 +8,8 @@ export type GameEntry = {
   path: string;
   available: boolean;
   tags?: string[];
+  /** Illustration affichée derrière le titre dans la bibliothèque. */
+  Cover?: ComponentType;
 };
 
 export const GAMES: GameEntry[] = [
@@ -15,5 +20,6 @@ export const GAMES: GameEntry[] = [
     path: '/district-noir',
     available: true,
     tags: ['multijoueur', 'cartes'],
+    Cover: DistrictNoirCover,
   },
 ];

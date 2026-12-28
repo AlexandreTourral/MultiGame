@@ -1,81 +1,110 @@
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import type { PublicPlayerState } from '@district-noir/shared';
+import { SOUTIEN_LABELS } from '@district-noir/shared';
 import { useGameStore } from '../store/gameStore';
 import { leaveRoom } from '../socket/useSocket';
-import { SOUTIEN_LABELS, SOUTIEN_VALUES_DISPLAY } from '../game/constants';
-import type { SoutienType } from '@district-noir/shared';
+import { SOUTIEN_ORDER } from '../game/cards';
+import { summarizeHarvest } from '../game/score';
+import { useCountUp } from '../hooks/useCountUp';
+import { GameCard } from './GameCard';
+import { LampScene } from './LampScene';
+import { ScoreTable } from './ScoreTable';
 
-const SOUTIEN_ORDER: SoutienType[] = ['INFORMATEUR', 'PICKPOCKET', 'SBIRE', 'CAID'];
+/** Le temps de voir la dernière action sur la table avant le résultat. */
+const REVEAL_DELAY_MS = 1400;
+const ROW_STEP_MS = 350;
 
 export function GameOver() {
   const { gameState, playerId, winnerId, instantWin } = useGameStore();
-  if (!gameState) return null;
+  const [revealed, setRevealed] = useState(false);
 
-  const me = gameState.players.find((p) => p.id === playerId);
-  const opponent = gameState.players.find((p) => p.id !== playerId);
-  const iWon = winnerId === playerId;
-  const isTie = winnerId === null;
+  useEffect(() => {
+    const timer = setTimeout(() => setRevealed(true), REVEAL_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, []);
 
-  return (
-    <div className="gameover-overlay">
-      <div className="gameover-card">
+  const me = gameState?.players.find((p) => p.id === playerId);
+  const opponent = gameState?.players.find((p) => p.id !== playerId);
+  if (!revealed || !me || !opponent) return null;
 
-        <div className={`gameover-result ${iWon ? 'win' : isTie ? 'tie' : 'lose'}`}>
-          {instantWin
-            ? iWon ? '🏙 VICTOIRE IMMÉDIATE — 3 cartes VILLE !' : '💀 DÉFAITE — L\'adversaire a réuni 3 VILLE'
-            : isTie ? '🤝 ÉGALITÉ' : iWon ? '🏆 VICTOIRE' : '💀 DÉFAITE'}
+  const outcome = winnerId === null ? 'tie' : winnerId === playerId ? 'win' : 'lose';
+
+  const title = { win: 'Victoire', lose: 'Défaite', tie: 'Égalité' }[outcome];
+  const buttons = (
+    <div className="gameover__actions">
+      <button type="button" className="btn btn--primary" onClick={leaveRoom}>
+        Rejouer
+      </button>
+      <Link className="btn btn--secondary" to="/" onClick={leaveRoom}>
+        Bibliothèque
+      </Link>
+    </div>
+  );
+
+  if (instantWin) {
+    return (
+      <div className={`gameover gameover--${outcome} gameover--ville`}>
+        <div className="gameover__intro">
+          <h1 className="title">{title}</h1>
+          <p>
+            {outcome === 'win' ? 'Tu as réuni les 3 Ville.' : `${opponent.name} a réuni les 3 Ville.`} La partie s’arrête là,
+            sans compter les points.
+          </p>
         </div>
-
-        {!instantWin && (
-          <div className="soutien-grid">
-            <h4>Majorités de Soutien</h4>
-            <div className="soutien-rows">
-              <div className="sr header">
-                <span>Type</span>
-                <span>{me?.name ?? 'Toi'}</span>
-                <span>{opponent?.name ?? 'Adversaire'}</span>
-                <span>Pts</span>
-              </div>
-              {SOUTIEN_ORDER.map((type) => {
-                const myCount = me?.collected.filter((c) => c.type === 'SOUTIEN' && c.soutienType === type).length ?? 0;
-                const oppCount = opponent?.collected.filter((c) => c.type === 'SOUTIEN' && c.soutienType === type).length ?? 0;
-                const winner = myCount > oppCount ? 'me' : oppCount > myCount ? 'opp' : 'tie';
-                const pts = SOUTIEN_VALUES_DISPLAY[type];
-
-                return (
-                  <div key={type} className={`sr ${winner === 'me' ? 'winner-me' : winner === 'opp' ? 'winner-opp' : 'draw'}`}>
-                    <span className="type-label">{SOUTIEN_LABELS[type]} <small>({pts}pts)</small></span>
-                    <span className={winner === 'me' ? 'winner-val' : ''}>{myCount}</span>
-                    <span className={winner === 'opp' ? 'winner-val' : ''}>{oppCount}</span>
-                    <span>{winner === 'me' ? `+${pts}` : winner === 'opp' ? `+${pts}` : '—'}</span>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        )}
-
-        <div className="score-summary">
-          {[me, opponent].map((p) => (
-            p && (
-              <div key={p.id} className={`score-block ${p.id === winnerId ? 'winner-block' : ''}`}>
-                <div className="score-name">{p.name} {p.id === playerId ? '(toi)' : ''}</div>
-                {!instantWin && p.finalScore && (
-                  <div className="score-breakdown">
-                    <span>Soutien: <strong>{p.finalScore.soutienScores.reduce((s, ss) => s + (ss.winner !== null && gameState.players[ss.winner]?.id === p.id ? ss.value : 0), 0)}pts</strong></span>
-                    {p.finalScore.serieBonus > 0 && <span>Séries: <strong>+{p.finalScore.serieBonus}pts</strong></span>}
-                    {p.finalScore.alliancePoints > 0 && <span>Alliances: <strong>+{p.finalScore.alliancePoints}pts</strong></span>}
-                    {p.finalScore.trahisonPoints < 0 && <span>Trahisons: <strong className="negative">{p.finalScore.trahisonPoints}pts</strong></span>}
-                  </div>
-                )}
-                {!instantWin && <div className="score-total">{p.score} pts</div>}
-              </div>
-            )
+        <div className="panorama">
+          {([1, 2, 3] as const).map((variant) => (
+            <GameCard key={variant} card={{ id: `ville-${variant}`, type: 'VILLE', variant }} />
           ))}
         </div>
-
-        <button className="btn btn-primary replay-btn" onClick={leaveRoom}>
-          Rejouer
-        </button>
+        {buttons}
       </div>
+    );
+  }
+
+  return (
+    <div className={`gameover gameover--${outcome}`}>
+      <div className="gameover__intro">
+        <h1 className="title">{title}</h1>
+        <p>{explainResult(outcome, me, opponent)}</p>
+      </div>
+      <div className="gameover__scene">
+        <LampScene tone={{ win: 'gold', lose: 'red', tie: 'grey' }[outcome] as 'gold' | 'red' | 'grey'} figures={outcome === 'tie' ? 2 : 1} />
+      </div>
+      <div className="gameover__panel">
+        <div className="gameover__totals">
+          <FinalTotal player={me} rival={opponent} isWinner={outcome === 'win'} />
+          <FinalTotal player={opponent} rival={me} isWinner={outcome === 'lose'} />
+        </div>
+        <ScoreTable mine={me.collected} theirs={opponent.collected} myName={me.name} theirName={opponent.name} animated />
+        {buttons}
+      </div>
+    </div>
+  );
+}
+
+function explainResult(outcome: 'win' | 'lose' | 'tie', me: PublicPlayerState, opponent: PublicPlayerState): string {
+  if (outcome === 'tie') return 'Aucune majorité ne départage la partie.';
+  if (me.score === opponent.score) {
+    const mine = summarizeHarvest(me.collected, opponent.collected);
+    const theirs = summarizeHarvest(opponent.collected, me.collected);
+    const decisive = [...SOUTIEN_ORDER].reverse().find((t) => mine.soutiens[t].count !== theirs.soutiens[t].count);
+    if (decisive) return `Égalité aux points, la majorité de ${SOUTIEN_LABELS[decisive]}s départage.`;
+  }
+  return outcome === 'win' ? 'La ville est à toi.' : `La ville est à ${opponent.name}.`;
+}
+
+/** Le total grimpe au rythme des lignes du tableau et finit sur le score du serveur. */
+function FinalTotal({ player, rival, isWinner }: { player: PublicPlayerState; rival: PublicPlayerState; isWinner: boolean }) {
+  const { soutiens, serie, alliance, trahison } = summarizeHarvest(player.collected, rival.collected);
+  const gains = [...SOUTIEN_ORDER.map((t) => soutiens[t].points), serie, alliance.points, trahison.points];
+  const steps = gains.map((_, i) => gains.slice(0, i + 1).reduce((sum, g) => sum + g, 0));
+  const total = useCountUp([0, ...steps.slice(0, -1), player.score], ROW_STEP_MS);
+
+  return (
+    <div className={isWinner ? 'final-total final-total--winner' : 'final-total'}>
+      <span>{player.name}</span>
+      <strong aria-label={`${player.score} points`}>{total}</strong>
     </div>
   );
 }

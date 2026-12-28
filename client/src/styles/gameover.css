@@ -1,0 +1,105 @@
+.gameover {
+  position: absolute;
+  inset: 0;
+  z-index: 110;
+  display: grid;
+  grid-template: minmax(160px, 1fr) auto / minmax(0, 1fr);
+  overflow: hidden auto;
+  background: var(--night);
+  animation: gameover-in 0.4s ease-out;
+}
+
+@keyframes gameover-in {
+  from { opacity: 0; }
+}
+
+.gameover__intro { grid-area: 1 / 1; z-index: 1; width: 62%; padding: max(24px, env(safe-area-inset-top)) 0 0 20px; font-size: 17px; line-height: 1.35; }
+.gameover__intro .title { margin-bottom: 8px; font-size: min(92px, 23vw); }
+.gameover--win .title { color: var(--lamp); }
+.gameover--lose .title { color: var(--danger-light); }
+
+.gameover__scene { position: relative; grid-area: 1 / 1; overflow: hidden; }
+.gameover__scene .lamp { position: absolute; right: -8px; bottom: 0; height: min(100%, 260px); }
+
+.gameover__panel {
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  max-width: 560px;
+  margin-inline: auto;
+  padding: 14px 16px max(18px, env(safe-area-inset-bottom));
+  border-top: 3px solid var(--line);
+  background: var(--night);
+}
+
+.gameover__totals { display: flex; justify-content: space-between; gap: 16px; }
+.final-total { display: flex; flex-direction: column; min-width: 0; font-size: 17px; }
+.final-total span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.final-total:last-child { align-items: flex-end; }
+.final-total strong { font-family: var(--font-title); font-size: 80px; font-weight: 400; line-height: 0.95; }
+.final-total--winner strong { color: var(--lamp); }
+
+.gameover__actions { display: flex; gap: 10px; }
+.gameover__actions .btn { flex: 1; }
+.gameover__actions .btn--primary { flex: 1.4; }
+
+/* Victoire par les 3 Ville */
+.gameover--ville { display: flex; flex-direction: column; justify-content: space-evenly; gap: 24px; padding: 24px 16px; }
+.gameover--ville .gameover__intro { width: 100%; max-width: 720px; margin-inline: auto; padding: 0; font-size: 20px; }
+.gameover--ville .title { font-size: min(180px, 33vw); }
+.gameover--ville .gameover__actions { width: 100%; max-width: 480px; margin-inline: auto; }
+
+.panorama { position: relative; display: flex; gap: 4px; width: 100%; max-width: min(720px, 78dvh); margin-inline: auto; }
+
+.panorama::before {
+  position: absolute;
+  inset: -12%;
+  border-radius: 50%;
+  background: var(--lamp);
+  content: '';
+  opacity: 0.16;
+  animation: city-glow 0.7s ease-out 1.2s backwards;
+}
+
+.panorama .card { animation: city-join 1.3s var(--ease-out) backwards; }
+.panorama .card:nth-child(1) { --tilt: -9deg; --shift: -14%; }
+.panorama .card:nth-child(2) { --tilt: 0deg; --shift: 0%; animation-delay: 0.12s; }
+.panorama .card:nth-child(3) { --tilt: 9deg; --shift: 14%; animation-delay: 0.24s; }
+
+@keyframes city-join {
+  from { transform: translate(var(--shift), 60dvh) rotate(var(--tilt)); }
+  45%, 65% { transform: translate(var(--shift), 0) rotate(var(--tilt)); }
+}
+
+@keyframes city-glow {
+  from { opacity: 0; transform: scale(0.7); }
+}
+
+@media (max-height: 720px) {
+  .gameover__panel { gap: 8px; }
+  .final-total strong { font-size: 54px; }
+}
+
+@media (min-width: 700px) {
+  .gameover:not(.gameover--ville) { grid-template: minmax(0, 1fr) / minmax(0, 1fr) min(500px, 48vw); }
+  .gameover:not(.gameover--ville) .gameover__intro { padding: min(48px, 6dvh) 0 0 min(56px, 5vw); font-size: 20px; }
+  .gameover:not(.gameover--ville) .title { font-size: min(180px, 14vw); }
+  .gameover:not(.gameover--ville) .gameover__scene .lamp { right: 6%; height: 80%; }
+  .gameover:not(.gameover--ville) .gameover__panel { justify-content: center; padding: 12px min(56px, 4vw) 12px 0; border-top: 0; }
+}
+
+@media (min-width: 700px) and (min-height: 721px) {
+  .final-total strong { font-size: 120px; }
+}
+
+@media (max-height: 480px) {
+  .gameover__actions .btn { min-height: 44px; }
+  .final-total { font-size: 15px; }
+  .final-total strong { font-size: 40px; }
+  .gameover--ville { gap: 12px; padding-block: 12px; }
+  .gameover--ville .gameover__intro { font-size: 16px; }
+  .gameover--ville .title { margin-bottom: 0; font-size: 60px; }
+  .panorama { max-width: 56dvh; }
+}
