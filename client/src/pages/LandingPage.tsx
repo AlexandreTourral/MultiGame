@@ -6,14 +6,15 @@ export function LandingPage() {
   return (
     <div className="landing-screen">
       <header className="landing-hero">
-        <h1 className="landing-title">MULTI<span>GAME</span></h1>
-        <p className="landing-subtitle">Bibliothèque de jeux en ligne</p>
+        <h1 className="landing-title">MultiGame</h1>
+        <p className="landing-subtitle">Choisis un jeu, invite quelqu’un, joue.</p>
       </header>
 
       <div className="landing-grid">
         {GAMES.map((game) =>
           game.available ? (
             <Link key={game.id} to={game.path} className="game-card game-card--available">
+              {game.Cover && <game.Cover />}
               <div className="game-card__header">
                 <h2 className="game-card__title">{game.title}</h2>
                 {game.tags && (
@@ -27,7 +28,7 @@ export function LandingPage() {
                 )}
               </div>
               <p className="game-card__subtitle">{game.subtitle}</p>
-              <span className="game-card__cta">Jouer →</span>
+              <span className="game-card__cta">Jouer</span>
             </Link>
           ) : (
             <div key={game.id} className="game-card game-card--unavailable">
@@ -39,6 +40,7 @@ export function LandingPage() {
             </div>
           ),
         )}
+        <div className="game-card game-card--soon">Prochain jeu bientôt disponible</div>
       </div>
     </div>
   );

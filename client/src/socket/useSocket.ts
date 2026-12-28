@@ -124,6 +124,10 @@ export function sendAction(action: PlayerAction) {
   socket.emit('player_action', action);
 }
 
+export function leaveRoom() {
+  socket.emit('leave_room');
+}
+
 export function requestGameState() {
   socket.emit('request_game_state');
 }

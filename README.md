@@ -7,7 +7,7 @@ Réplique en ligne du jeu de société **District Noir**, jouable en temps réel
 | Couche | Technologie |
 |--------|-------------|
 | Frontend | Vite + React + TypeScript |
-| Rendu jeu | PixiJS v8 (WebGL 2D) |
+| Rendu jeu | React + CSS, cartes en SVG |
 | Temps réel | Socket.io |
 | State UI | Zustand |
 | Backend | Node.js + Express + TypeScript |
