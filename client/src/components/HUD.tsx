@@ -1,4 +1,5 @@
 import { useGameStore } from '../store/gameStore';
+import { leaveRoom } from '../socket/useSocket';
 
 export function HUD() {
   const { gameState, playerId, errorMessage, opponentDisconnected } = useGameStore();
@@ -47,6 +48,7 @@ export function HUD() {
       {opponentDisconnected && (
         <div className="disconnect-banner">
           ⚠️ Adversaire déconnecté — en attente de reconnexion...
+          <button className="leave-btn" onClick={leaveRoom}>Quitter</button>
         </div>
       )}
 

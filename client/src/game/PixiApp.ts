@@ -4,6 +4,7 @@ import { Board } from './Board';
 
 export class PixiApp {
   private app: Application;
+  private container: HTMLDivElement | null = null;
   private board: Board | null = null;
   private initialized = false;
   private destroyed = false;
@@ -15,10 +16,11 @@ export class PixiApp {
   }
 
   async init(container: HTMLDivElement) {
+    this.container = container;
 
     await this.app.init({
-      width: window.innerWidth,
-      height: window.innerHeight,
+      width: container.clientWidth,
+      height: container.clientHeight,
       backgroundColor: 0x0a0a0f,
       antialias: true,
       resolution: window.devicePixelRatio || 1,
@@ -46,8 +48,9 @@ export class PixiApp {
   }
 
   private onResize() {
-    if (!this.initialized) return;
-    this.app.renderer.resize(window.innerWidth, window.innerHeight);
+    if (!this.initialized || !this.container) return;
+    this.app.renderer.resize(this.container.clientWidth, this.container.clientHeight);
+    this.board?.resize();
   }
 
   destroy() {

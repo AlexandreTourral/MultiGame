@@ -140,6 +140,20 @@ export class RoomManager {
     return { roomId, otherSocketId: other?.socketId ?? null };
   }
 
+  /**
+   * Départ volontaire. La room est supprimée, sauf si la partie est finie et que l'autre joueur regarde encore
+   * le résultat. `ongoing` indique si une partie était en cours.
+   */
+  leaveRoom(socketId: string): { otherSocketId: string | null; ongoing: boolean } | null {
+    const result = this.disconnectSocket(socketId);
+    if (!result) return null;
+    const { roomId, otherSocketId } = result;
+
+    const ongoing = this.isOngoingGame(roomId);
+    if (!this.isGameOver(roomId) || this.isRoomAbandoned(roomId)) this.deleteRoom(roomId);
+    return { otherSocketId, ongoing };
+  }
+
   /** Reconnecte un joueur existant avec son playerId. Retourne null si invalide. */
   reconnectPlayer(
     newSocketId: string,
@@ -177,7 +191,10 @@ export class RoomManager {
     const id = this.code(roomId);
     const room = this.rooms.get(id);
     if (room) {
-      room.players.forEach((p) => this.socketToRoom.delete(p.socketId));
+      room.players.forEach((p) => {
+        // Ce joueur a pu enchaîner sur une autre room avec le même socket
+        if (this.socketToRoom.get(p.socketId) === id) this.socketToRoom.delete(p.socketId);
+      });
     }
     this.rooms.delete(id);
   }
