@@ -3,8 +3,9 @@ import type { PublicGameState } from '@district-noir/shared';
 import { useGameStore } from '../store/gameStore';
 import { leaveRoom, sendAction } from '../socket/useSocket';
 import { cardName } from '../game/cards';
-import { layoutCards, TAKE_COUNT } from '../game/tableLayout';
+import { dealDuration, layoutCards, TAKE_COUNT } from '../game/tableLayout';
 import { summarizeHarvest } from '../game/score';
+import { useDealing } from '../hooks/useDealing';
 import { useLastTake } from '../hooks/useLastTake';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 import { useSlots } from '../hooks/useSlots';
@@ -23,6 +24,8 @@ import { HarvestSheet } from './modals/HarvestSheet';
 /** Ordinateur, ou téléphone tenu à l'horizontale. */
 const WIDE_TABLE = '(min-width: 1000px) and (min-height: 600px), (min-width: 640px) and (max-height: 480px)';
 
+const NO_CARDS: ReadonlySet<string> = new Set();
+
 export function GameBoard() {
   const { gameState, playerId } = useGameStore();
   if (!gameState || !playerId || gameState.players.length === 0) return null;
@@ -39,17 +42,19 @@ function Table({ latest, playerId }: { latest: PublicGameState; playerId: string
   const [pickedId, setPickedId] = useState<string | null>(null);
   const [harvestOpen, setHarvestOpen] = useState(false);
   // Les cartes déjà en ligne à l'ouverture viennent de la pioche, les suivantes de l'adversaire.
-  const [dealtLineIds] = useState(() => new Set(latest.line.map((c) => c.id)));
+  const [opening] = useState(() => ({ round: latest.round, lineIds: new Set(latest.line.map((c) => c.id)) }));
+  const dealtLineIds = state.round === opening.round ? opening.lineIds : NO_CARDS;
+  const isDealing = useDealing(state.round, dealDuration(dealtLineIds.size));
 
   const me = state.players.find((p) => p.id === playerId)!;
   const opponent = state.players.find((p) => p.id !== playerId)!;
   const isOver = state.phase === 'GAME_OVER';
-  const isMyTurn = stage === 'live' && !isOver && state.currentPlayerId === playerId;
+  const isMyTurn = stage === 'live' && !isDealing && !isOver && state.currentPlayerId === playerId;
   const selected = isMyTurn ? (state.myHand.find((c) => c.id === pickedId) ?? null) : null;
   const selectedId = selected?.id ?? null;
   const takeable = Math.min(TAKE_COUNT, state.line.length);
   const activePlayer = isMyTurn ? me : opponent;
-  const isLit = takeable > 0 && !isOver && !activePlayer.hasTakenThisRound;
+  const isLit = takeable > 0 && !isOver && !isDealing && !activePlayer.hasTakenThisRound;
 
   const cards = slots ? layoutCards({ state, slots, playerId, selectedId, dealtLineIds }) : [];
 
@@ -68,13 +73,15 @@ function Table({ latest, playerId }: { latest: PublicGameState; playerId: string
     ? 'Fin de partie'
     : stage !== 'live'
       ? 'Fin de la manche'
-      : !isMyTurn
-        ? `${opponent.name} réfléchit`
-        : state.myHand.length === 0
-          ? 'Main vide, prends les cartes'
-          : me.hasTakenThisRound
-            ? 'À toi, joue une carte'
-            : 'À toi de jouer';
+      : isDealing
+        ? 'Distribution'
+        : !isMyTurn
+          ? `${opponent.name} réfléchit`
+          : state.myHand.length === 0
+            ? 'Main vide, prends les cartes'
+            : me.hasTakenThisRound
+              ? 'À toi, joue une carte'
+              : 'À toi de jouer';
 
   return (
     <div ref={boardRef} className={isWide ? 'table table--wide' : 'table'}>

@@ -133,7 +133,7 @@
   position: absolute;
   inset: 0;
   transform-style: preserve-3d;
-  animation: flip-in 0.42s ease calc(var(--delay) + 0.08s) backwards;
+  animation: flip-in 0.42s ease var(--flip-delay) backwards;
 }
 
 .flying--opponent .flying__flip { transform: rotateY(180deg); animation: none; }

@@ -5,7 +5,25 @@ export const CARD_W = 140;
 export const CARD_H = 210;
 /** Nombre de cartes prenables en bout de ligne. */
 export const TAKE_COUNT = 5;
-const DEAL_STEP_MS = 70;
+const DEAL_STEP_MS = 90;
+const HARVEST_STEP_MS = 70;
+/** Cartes données aux deux mains avant celles de la ligne. */
+const DEALT_TO_HANDS = 10;
+/** Durées reprises par les animations de .flying et .flying__flip. */
+const FLY_MS = 520;
+const FLIP_MS = 420;
+/** Une carte jouée par l'adversaire se retourne en plein vol. */
+const PLAY_FLIP_MS = 80;
+
+/** Moment où toutes les cartes distribuées sont posées : elles se retournent alors ensemble. */
+function dealFlipDelay(dealtLineCount: number): number {
+  return (DEALT_TO_HANDS + dealtLineCount - 1) * DEAL_STEP_MS + FLY_MS;
+}
+
+/** Durée totale d'une distribution, retournement compris. */
+export function dealDuration(dealtLineCount: number): number {
+  return dealFlipDelay(dealtLineCount) + FLIP_MS;
+}
 
 export type Rect = { x: number; y: number; w: number; h: number };
 export type Slots = Record<string, Rect>;
@@ -18,6 +36,7 @@ export type PlacedCard = {
   from: string;
   z: number;
   delay: number;
+  flipDelay: number;
   shaded?: boolean;
 };
 
@@ -37,7 +56,7 @@ type LayoutInput = {
   slots: Slots;
   playerId: string;
   selectedId: string | null;
-  /** Cartes de la ligne qui viennent d'être distribuées, et non jouées par l'adversaire. */
+  /** Cartes de la ligne distribuées avec cette manche, et non jouées par l'adversaire. */
   dealtLineIds: ReadonlySet<string>;
 };
 
@@ -47,6 +66,7 @@ export function layoutCards({ state, slots, playerId, selectedId, dealtLineIds }
   const centerY = (r: Rect) => r.y + r.h / 2;
   const deck = slot('deck');
   const fromDeck = at(deck.x + deck.w / 2, centerY(deck), Math.max(deck.w, 1));
+  const dealFlip = dealFlipDelay(dealtLineIds.size);
   const placed: PlacedCard[] = [];
 
   // Main adverse, face cachée
@@ -63,6 +83,7 @@ export function layoutCards({ state, slots, playerId, selectedId, dealtLineIds }
       from: fromDeck,
       z: 5 + i,
       delay: (i * 2 + 1) * DEAL_STEP_MS,
+      flipDelay: 0,
     });
   }
   const fromOpponent = at(opp.x + opp.w - oppW, centerY(opp), oppW);
@@ -90,7 +111,8 @@ export function layoutCards({ state, slots, playerId, selectedId, dealtLineIds }
         : at(shadow.x + shadowW / 2 + i * shadowStep, centerY(shadow), shadowW),
       from: dealt ? fromDeck : fromOpponent,
       z: lit ? 20 + i : 2 + i,
-      delay: dealt ? (10 + i) * DEAL_STEP_MS : 0,
+      delay: dealt ? (DEALT_TO_HANDS + i) * DEAL_STEP_MS : 0,
+      flipDelay: dealt ? dealFlip : PLAY_FLIP_MS,
       shaded: !lit,
     });
   });
@@ -110,6 +132,7 @@ export function layoutCards({ state, slots, playerId, selectedId, dealtLineIds }
       from: fromDeck,
       z: selected ? 60 : 40 + i,
       delay: i * 2 * DEAL_STEP_MS,
+      flipDelay: dealFlip,
     });
   });
 
@@ -119,7 +142,7 @@ export function layoutCards({ state, slots, playerId, selectedId, dealtLineIds }
     player.collected.forEach((card, i) => {
       const cell = slot(`${side}-${harvestColumn(card)}`);
       const transform = at(cell.x + cell.w / 2, centerY(cell), 22);
-      placed.push({ key: card.id, card, zone: 'harvest', transform, from: transform, z: 70, delay: (i % TAKE_COUNT) * DEAL_STEP_MS });
+      placed.push({ key: card.id, card, zone: 'harvest', transform, from: transform, z: 70, delay: (i % TAKE_COUNT) * HARVEST_STEP_MS, flipDelay: 0 });
     });
   }
 
