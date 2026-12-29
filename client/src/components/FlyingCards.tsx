@@ -9,8 +9,8 @@ type FlyingCardsProps = { cards: PlacedCard[]; canPlay: boolean; onPick: (cardId
 export function FlyingCards({ cards, canPlay, onPick }: FlyingCardsProps) {
   return (
     <div className="flying-cards">
-      {cards.map(({ key, card, zone, transform, from, z, delay, shaded }) => {
-        const style = { transform, zIndex: z, '--from': from, '--delay': `${delay}ms` } as CSSProperties;
+      {cards.map(({ key, card, zone, transform, from, z, delay, flipDelay, shaded }) => {
+        const style = { transform, zIndex: z, '--from': from, '--delay': `${delay}ms`, '--flip-delay': `${flipDelay}ms` } as CSSProperties;
         const className = `flying flying--${zone}${shaded ? ' flying--shaded' : ''}`;
         const faces = (
           <span className="flying__flip">
