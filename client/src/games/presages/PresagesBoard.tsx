@@ -1,14 +1,13 @@
 import { useState } from 'react';
 import type { PresagesAction, PresagesPending, PresagesStep, PresagesView } from '@district-noir/shared';
 import { PRESAGES_LAW_VALUE, PRESAGES_ROUNDS_TO_WIN, presagesCard } from '@district-noir/shared';
-import { Sheet } from '../../components/modals/Sheet';
 import { CardFan } from '../../table/components/CardFan';
 import { Notice } from '../../table/components/Notice';
 import { ScoreSheet } from '../../table/components/ScoreSheet';
 import { seatName } from '../../table/seats';
 import type { BoardProps } from '../../table/types';
 import { PresagesCard } from './PresagesCard';
-import { PresagesCardInfo } from './PresagesCardInfo';
+import { PresagesCardSheet } from './PresagesCardSheet';
 import { PresagesTable } from './PresagesTable';
 
 const PROMPTS: Record<PresagesStep, string> = {
@@ -46,7 +45,7 @@ function promptFor(pending: PresagesPending, selected: number | null): string {
 
 export function PresagesBoard({ table, view, act }: BoardProps<PresagesView, PresagesAction>) {
   const [touched, setTouched] = useState<number | null>(null);
-  const [inspected, setInspected] = useState<number | null>(null);
+  const [inspected, setInspected] = useState<{ value: number; showEffect: boolean } | null>(null);
   const pending = view.pending?.byId === table.myId ? view.pending : null;
   const hand = [...view.hand].sort((a, b) => a - b);
   // La carte lue reste choisie tant qu'elle est dans la main
@@ -74,7 +73,7 @@ export function PresagesBoard({ table, view, act }: BoardProps<PresagesView, Pre
         view={view}
         selectable={selectable}
         onSelect={(targetId) => send({ type: 'CHOOSE', targetId, value: allowed ? selected : undefined })}
-        onInspect={setInspected}
+        onInspect={(value) => setInspected({ value, showEffect: false })}
       />
 
       {(view.law || view.shown) && (
@@ -85,7 +84,7 @@ export function PresagesBoard({ table, view, act }: BoardProps<PresagesView, Pre
             </span>
           )}
           {view.shown && (
-            <button type="button" onClick={() => setInspected(view.shown!.value)}>
+            <button type="button" onClick={() => setInspected({ value: view.shown!.value, showEffect: false })}>
               {view.shown.toId === table.myId ? `${seatName(table, view.shown.byId)} t’a montré ` : `Tu as montré à ${seatName(table, view.shown.toId)} `}
               <b>
                 {presagesCard(view.shown.value).name} ({view.shown.value})
@@ -109,7 +108,13 @@ export function PresagesBoard({ table, view, act }: BoardProps<PresagesView, Pre
       </CardFan>
 
       <div className="presages-footer">
-        {selected !== null ? <PresagesCardInfo value={selected} /> : <p className="presages-info">Touche une carte pour lire son effet.</p>}
+        {selected !== null ? (
+          <button type="button" className="btn btn--secondary" onClick={() => setInspected({ value: selected, showEffect: true })}>
+            Voir les effets
+          </button>
+        ) : (
+          <p className="presages-hint">Touche une carte pour la choisir ou voir ses effets.</p>
+        )}
         {confirm && (
           <button type="button" className="btn btn--primary" disabled={!allowed} onClick={submit}>
             {confirm}
@@ -127,17 +132,7 @@ export function PresagesBoard({ table, view, act }: BoardProps<PresagesView, Pre
         )}
       </div>
 
-      {inspected !== null && (
-        <Sheet title={presagesCard(inspected).name}>
-          <div className="presages-inspect">
-            <PresagesCard value={inspected} />
-            <PresagesCardInfo value={inspected} />
-          </div>
-          <button type="button" className="btn btn--primary" onClick={() => setInspected(null)}>
-            Fermer
-          </button>
-        </Sheet>
-      )}
+      {inspected && <PresagesCardSheet value={inspected.value} showEffect={inspected.showEffect} onClose={() => setInspected(null)} />}
 
       {view.phase === 'ROUND_END' && (
         <ScoreSheet

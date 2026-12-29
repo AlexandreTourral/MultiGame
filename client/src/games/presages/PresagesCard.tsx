@@ -1,5 +1,5 @@
 import { presagesCard } from '@district-noir/shared';
-import type { PresagesTiming } from '@district-noir/shared';
+import type { PresagesCard as Card, PresagesTiming } from '@district-noir/shared';
 import { CardFrame } from '../../table/components/CardFrame';
 import { artByName } from '../cardArt';
 
@@ -11,6 +11,24 @@ export function TimingIcon({ timing }: { timing: PresagesTiming }) {
     <svg className="presages-timing" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
       <path d={timing === 'instant' ? 'M14 1 4 14h6l-2 9L20 9h-7z' : 'M5 2h14v3c0 4-3 5.5-5 7 2 1.5 5 3 5 7v3H5v-3c0-4 3-5.5 5-7-2-1.5-5-3-5-7z'} />
     </svg>
+  );
+}
+
+/** Les cartes de plusieurs couleurs ont leur propre teinte. */
+const effectArt = ({ colors }: Card) => ART[`effet-${colors.length > 1 ? 'every' : colors[0]}`];
+
+/** Verso d'une carte : son effet en toutes lettres. À afficher en grand. */
+export function PresagesCardEffect({ value }: { value: number }) {
+  const card = presagesCard(value);
+  return (
+    <CardFrame className="presages-effect" label={`Effet : ${card.text}`} art={effectArt(card)}>
+      <strong>{card.name}</strong>
+      <span>
+        <TimingIcon timing={card.timing} />
+        {card.timing === 'instant' ? 'Effet immédiat' : 'En fin de tour'}
+      </span>
+      <em>{card.text}</em>
+    </CardFrame>
   );
 }
 

@@ -170,6 +170,18 @@ function arcana(suit, emblem) {
 }
 for (const [value, [suit, emblem]] of Object.entries(EMBLEMS)) save(`presages/${value}.svg`, arcana(suit, emblem));
 
+// Verso lisible : un cadre vide aux couleurs de la carte, où l'interface écrit l'effet
+for (const [suit, c] of Object.entries(SUITS)) {
+  save(
+    `presages/effet-${suit}.svg`,
+    `<defs>${linear('g', ['#fff3c0', '#e8b650', '#b07a22'])}${radial('w', [[mix(c.deep, c.night, 0.25), 0], [c.night, 1]], 'cx="50%" cy="50%" r="75%"')}</defs><rect width="200" height="280" fill="url(#w)"/>` +
+      ringOf(32, 30, (x, y, a, i) => at(x, y, el(straightRay(150, i % 2 ? 1.2 : 3.5), c.light, 'opacity=".07"'), a), 0, 100, 140) +
+      flip(corner) + `<g transform="translate(0 280) scale(1 -1)">${flip(corner)}</g>` +
+      `<rect x="6" y="6" width="188" height="268" rx="11" fill="none" stroke="url(#g)" stroke-width="2.4"/>` +
+      line('M34 100H84M116 100H166', GOLD, 1.4) + sparkle(100, 100, 8, '#ffe9b0'),
+  );
+}
+
 // Dos : l'œil entre les phases de la lune, lisible dans les deux sens
 const night = SUITS.blue;
 const half = [0, 1, 2].map((i) => crescent(100, 26 + i * 21, 8, i === 1 ? GOLD : CREAM)).join('') + line('M20 60Q60 70 62 112M180 60Q140 70 138 112', GOLD, 1.8) + flip(sparkle(42, 40, 10, '#ffe9b0') + dot(40, 90, 2.4) + dot(66, 58, 2.4));
