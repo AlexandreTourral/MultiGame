@@ -1,6 +1,7 @@
 import type { RailTicket } from '@district-noir/shared';
 import { RAIL_MAP_SIZE } from '@district-noir/shared';
-import { FRANCE_OUTLINE, cityById } from './geometry';
+import { EUROPE_LAND } from './europeLand';
+import { cityById } from './geometry';
 
 type TicketCardProps = { ticket: RailTicket; done?: boolean; chosen?: boolean; onClick?: () => void };
 
@@ -12,7 +13,7 @@ export function TicketCard({ ticket, done, chosen, onClick }: TicketCardProps) {
   const content = (
     <>
       <svg viewBox={`0 0 ${RAIL_MAP_SIZE.width} ${RAIL_MAP_SIZE.height}`} aria-hidden="true">
-        <polygon points={FRANCE_OUTLINE} />
+        <path d={EUROPE_LAND} />
         <line x1={from.x} y1={from.y} x2={to.x} y2={to.y} />
         <circle cx={from.x} cy={from.y} r="60" />
         <circle cx={to.x} cy={to.y} r="60" />

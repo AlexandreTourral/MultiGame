@@ -1,12 +1,12 @@
 import { useState } from 'react';
-import type { ReactNode } from 'react';
+import type { ComponentType, ReactNode } from 'react';
 import type { BaseView, TableState } from '@district-noir/shared';
 import { TABLE_GAMES } from '@district-noir/shared';
 import { Sheet } from '../../components/modals/Sheet';
 import { useTableStore } from '../tableStore';
 import { leaveTable } from '../useTableSocket';
 
-type TableFrameProps = { table: TableState<BaseView>; Rules: () => ReactNode; children: ReactNode };
+type TableFrameProps = { table: TableState<BaseView>; Rules: ComponentType<{ options?: unknown }>; children: ReactNode };
 
 /** Cadre commun d'une partie : barre du haut, dernier événement, messages et sortie. */
 export function TableFrame({ table, Rules, children }: TableFrameProps) {
@@ -55,7 +55,7 @@ export function TableFrame({ table, Rules, children }: TableFrameProps) {
       {sheet === 'rules' && (
         <Sheet title="Comment jouer">
           <div className="tg-rules">
-            <Rules />
+            <Rules options={table.options} />
           </div>
           <button type="button" className="btn btn--primary" onClick={() => setSheet(null)}>
             Reprendre

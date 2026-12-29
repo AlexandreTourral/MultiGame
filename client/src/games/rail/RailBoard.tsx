@@ -11,7 +11,7 @@ import { ClaimSheet } from './ClaimSheet';
 import { RailMap } from './RailMap';
 import { TicketCard } from './TicketCard';
 import { TicketOffer } from './TicketOffer';
-import { TrainCard } from './TrainCard';
+import { TrainCard, TrainDeck } from './TrainCard';
 
 const HAND_ORDER = [...RAIL_COLORS, 'loco'] as const;
 
@@ -68,14 +68,7 @@ export function RailBoard({ table, view, act }: BoardProps<RailView, RailAction>
       <Notice table={table} view={view} prompt={prompt} />
 
       <div className="rail-market">
-        <button
-          type="button"
-          className="rail-deck"
-          disabled={!myTurn || view.deckCount === 0}
-          onClick={() => act({ type: 'DRAW_CARD', slot: null })}
-        >
-          Pioche
-        </button>
+        <TrainDeck onClick={myTurn && view.deckCount > 0 ? () => act({ type: 'DRAW_CARD', slot: null }) : undefined} />
         {view.faceUp.map((card, slot) => (
           <TrainCard
             key={`${slot}-${card}`}

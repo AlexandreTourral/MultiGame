@@ -1,6 +1,6 @@
 .tg--skyjo { --felt: #16324a; --felt-deep: #0e2133; }
 
-.skyjo-card { perspective: 600px; border-radius: 0; background: none; overflow: visible; }
+.skyjo-card { perspective: 600px; border-radius: 0; background: none; box-shadow: none; overflow: visible; }
 .skyjo-card__inner { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform 0.45s var(--ease-out); }
 .skyjo-card__inner--up { transform: rotateY(180deg); }
 
@@ -10,28 +10,17 @@
   display: grid;
   place-items: center;
   overflow: hidden;
-  border: 2cqw solid #f6f1e4;
-  border-radius: 9cqw;
+  border: 3cqw solid #fff;
+  border-radius: 10cqw;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.35), 0 4px 10px rgb(0 0 0 / 0.25);
   backface-visibility: hidden;
 }
-
-.skyjo-card__back {
-  background:
-    radial-gradient(circle at 50% 50%, #f2b632 0 15cqw, transparent 15.5cqw),
-    conic-gradient(from 45deg, #23618c 25%, #2e7aad 0 50%, #23618c 0 75%, #2e7aad 0) 0 0 / 34cqw 34cqw;
-}
-
-.skyjo-card__front { transform: rotateY(180deg); color: #14202b; font-family: var(--font-title); }
-.skyjo-card__front b { font-size: 78cqw; font-weight: 400; line-height: 1; }
-.skyjo-card__front small { position: absolute; top: 5cqw; left: 8cqw; font-size: 24cqw; line-height: 1; }
-.skyjo-card__front--negative { background: linear-gradient(160deg, #5a5fd0, #373a9c); color: #fff; }
-.skyjo-card__front--zero { background: linear-gradient(160deg, #a5def3, #6bbfe3); }
-.skyjo-card__front--low { background: linear-gradient(160deg, #a7dd7b, #6db94b); }
-.skyjo-card__front--mid { background: linear-gradient(160deg, #ffe37a, #f0c32c); }
-.skyjo-card__front--high { background: linear-gradient(160deg, #f27a62, #d03f35); color: #fff; }
+.skyjo-card__front { transform: rotateY(180deg); }
+.skyjo-card__value { position: absolute; inset: 0 0 11%; display: grid; place-items: center; color: #16244a; font-family: var(--font-title); font-size: 64cqw; font-weight: 400; line-height: 1; }
+.skyjo-card__value--hot { color: #6e1020; }
 
 .skyjo-card--playable { cursor: pointer; }
-.skyjo-card--playable .skyjo-card__back, .skyjo-card--playable .skyjo-card__front { box-shadow: 0 0 0 2px var(--lamp-light); }
+.skyjo-card--playable .skyjo-card__back, .skyjo-card--playable .skyjo-card__front { box-shadow: 0 0 0 2px var(--lamp-light), 0 4px 10px rgb(0 0 0 / 0.25); }
 
 .skyjo-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6%; row-gap: 5px; width: 100%; }
 .skyjo-grid__gone { border: 1px dashed rgb(255 255 255 / 0.18); border-radius: 6px; aspect-ratio: 5 / 7; }

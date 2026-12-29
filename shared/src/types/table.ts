@@ -18,6 +18,8 @@ export interface TableState<View = unknown> {
   hostId: string;
   myId: string;
   seats: TableSeat[];
+  /** Réglages choisis par l'hôte, propres au jeu. `null` s'il n'en a pas. */
+  options: unknown;
   view: View | null;
 }
 
@@ -43,6 +45,8 @@ export interface TableClientEvents {
   table_resume: (data: { code: string; token: string }) => void;
   table_add_bot: () => void;
   table_remove_bot: (data: { seatId: string }) => void;
+  table_options: (options: unknown) => void;
+  table_lobby: () => void;
   table_start: () => void;
   table_action: (action: unknown) => void;
   table_leave: () => void;

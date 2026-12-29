@@ -1,34 +1,22 @@
 import type { RailCard } from '@district-noir/shared';
+import { CardFrame } from '../../table/components/CardFrame';
+import { artByName } from '../cardArt';
 import { RAIL_CARD_STYLES } from './colors';
 
-const CAR = 'M6 14h48v18H6zM10 18v7h8v-7zM22 18v7h8v-7zM34 18v7h8v-7zM46 18v7h4v-7z';
-const LOCO = 'M6 12h16v-4h-4V5h14v3h-4v6h14V8h5v6h5l4 9v9H6zM10 16v7h9v-7z';
+const ART = artByName(import.meta.glob<string>('../../assets/rail/*.svg', { eager: true, query: '?no-inline', import: 'default' }));
 
 type TrainCardProps = { card: RailCard; count?: number; onClick?: () => void };
 
 export function TrainCard({ card, count, onClick }: TrainCardProps) {
-  const { name, ink } = RAIL_CARD_STYLES[card];
-  const label = card === 'loco' ? 'Locomotive (joker)' : `Wagon ${name}`;
-  const className = `rail-card rail-card--${card}`;
-  const face = (
-    <>
-      <svg viewBox="0 0 60 40" aria-hidden="true">
-        <g fill={ink} fillRule="evenodd">
-          <path d={card === 'loco' ? LOCO : CAR} />
-          <circle cx="16" cy="34" r="4" />
-          <circle cx="44" cy="34" r="4" />
-        </g>
-      </svg>
-      {count !== undefined && <b style={{ color: ink }}>{count}</b>}
-    </>
+  const label = card === 'loco' ? 'Locomotive (joker)' : `Wagon ${RAIL_CARD_STYLES[card].name}`;
+  return (
+    <CardFrame className="rail-card" label={count === undefined ? label : `${count} × ${label}`} art={ART[card]} onClick={onClick}>
+      {count !== undefined && <b>{count}</b>}
+    </CardFrame>
   );
-  return onClick ? (
-    <button type="button" className={className} onClick={onClick} aria-label={label}>
-      {face}
-    </button>
-  ) : (
-    <span className={className} role="img" aria-label={count === undefined ? label : `${count} × ${label}`}>
-      {face}
-    </span>
-  );
+}
+
+/** Pioche de wagons, face cachée. */
+export function TrainDeck({ onClick }: { onClick?: () => void }) {
+  return <CardFrame className="rail-card rail-deck" label={onClick ? 'Piocher un wagon' : 'Pioche de wagons'} art={ART.dos} onClick={onClick} />;
 }

@@ -73,6 +73,11 @@
 .tg-actions .btn { min-height: 48px; }
 .tg-actions__info { font-size: 15px; font-weight: 600; }
 
+/* Temps restant */
+.tg-timer { flex: none; width: 100%; max-width: 640px; height: 6px; margin-inline: auto; overflow: hidden; border-radius: 3px; background: rgb(0 0 0 / 0.35); }
+.tg-timer span { display: block; height: 100%; background: var(--lamp); transform-origin: left; animation: tg-timer linear forwards; }
+@keyframes tg-timer { to { transform: scaleX(0); } }
+
 /* Main */
 .tg-fan { --card: clamp(52px, 17vw, 84px); display: flex; flex: none; flex-direction: column; gap: 6px; width: 100%; max-width: 760px; margin-inline: auto; padding-top: 6px; }
 .tg-fan[data-rows='2'] { --card: clamp(46px, 14vw, 72px); }

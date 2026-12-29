@@ -46,7 +46,7 @@ export const GAMES: GameEntry[] = [
   },
   tableGame('skyjo', 'Échange tes cartes et garde le plus petit score.', 'cartes', SkyjoCover),
   tableGame('level-8', 'Pose les 8 combinaisons avant les autres.', 'cartes', Level8Cover),
-  tableGame('aventuriers-du-rail', 'Relie les villes de France en train.', 'plateau', RailCover),
+  tableGame('aventuriers-du-rail', 'Relie les grandes villes d’Europe en train.', 'plateau', RailCover),
   tableGame('momo', 'Trouve un mot plus vite que les autres.', 'mots', MomoCover),
   tableGame('flip-7', 'Encore une carte, ou tu t’arrêtes ?', 'cartes', Flip7Cover),
   tableGame('uno', 'Vide ta main, et n’oublie pas de l’annoncer.', 'cartes', UnoCover),

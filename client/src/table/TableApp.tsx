@@ -23,12 +23,12 @@ export default function TableApp({ game }: { game: TableGame }) {
     const { Board } = game;
     const playing = table as TableState<BaseView>;
     return (
-      <TableFrame table={playing} Rules={() => <game.Rules />}>
+      <TableFrame table={playing} Rules={game.Rules}>
         <Board table={playing} view={table.view} act={sendTableAction} />
       </TableFrame>
     );
   }
-  if (table) return <TableLobby table={table} errorMessage={error} />;
+  if (table) return <TableLobby table={table} Settings={game.Settings} errorMessage={error} />;
   if (session) return <p className="tg-loading">{error ?? 'Retour à ta partie…'}</p>;
   return <TableEntry game={game} />;
 }

@@ -1,3 +1,8 @@
+import { CardFrame } from '../../table/components/CardFrame';
+import { artByName } from '../cardArt';
+
+const ART = artByName(import.meta.glob<string>('../../assets/skyjo/*.svg', { eager: true, query: '?no-inline', import: 'default' }));
+
 type SkyjoCardProps = {
   /** `null` : face cachée. */
   value: number | null;
@@ -5,35 +10,26 @@ type SkyjoCardProps = {
   label?: string;
 };
 
-function tone(value: number): string {
-  if (value < 0) return 'negative';
-  if (value === 0) return 'zero';
-  if (value <= 4) return 'low';
-  return value <= 8 ? 'mid' : 'high';
-}
-
 export function SkyjoCard({ value, onClick, label }: SkyjoCardProps) {
-  const faces = (
-    <span className={value === null ? 'skyjo-card__inner' : 'skyjo-card__inner skyjo-card__inner--up'}>
-      <span className="skyjo-card__back" />
-      <span className={`skyjo-card__front skyjo-card__front--${value === null ? 'zero' : tone(value)}`}>
-        {value !== null && (
-          <>
-            <small>{value}</small>
-            <b>{value}</b>
-          </>
-        )}
+  return (
+    <CardFrame
+      className={onClick ? 'skyjo-card skyjo-card--playable' : 'skyjo-card'}
+      label={label ?? (value === null ? 'Carte cachée' : `Carte ${value}`)}
+      onClick={onClick}
+    >
+      <span className={value === null ? 'skyjo-card__inner' : 'skyjo-card__inner skyjo-card__inner--up'}>
+        <span className="skyjo-card__back">
+          <img className="tg-card__art" src={ART.dos} alt="" draggable={false} />
+        </span>
+        <span className="skyjo-card__front">
+          {value !== null && (
+            <>
+              <img className="tg-card__art" src={ART[value]} alt="" draggable={false} />
+              <b className={value >= 9 ? 'skyjo-card__value skyjo-card__value--hot' : 'skyjo-card__value'}>{value}</b>
+            </>
+          )}
+        </span>
       </span>
-    </span>
-  );
-  const name = label ?? (value === null ? 'Carte cachée' : `Carte ${value}`);
-  return onClick ? (
-    <button type="button" className="tg-card skyjo-card skyjo-card--playable" onClick={onClick} aria-label={name}>
-      {faces}
-    </button>
-  ) : (
-    <span className="tg-card skyjo-card" role="img" aria-label={name}>
-      {faces}
-    </span>
+    </CardFrame>
   );
 }

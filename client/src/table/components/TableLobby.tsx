@@ -1,11 +1,15 @@
+import type { ComponentType } from 'react';
 import type { TableState } from '@district-noir/shared';
 import { TABLE_GAMES } from '@district-noir/shared';
 import { useInvite } from '../../hooks/useInvite';
 import { seatColor } from '../seats';
-import { addBot, leaveTable, removeBot, startTable } from '../useTableSocket';
+import type { SettingsProps } from '../types';
+import { addBot, leaveTable, removeBot, setTableOptions, startTable } from '../useTableSocket';
+
+type TableLobbyProps = { table: TableState; Settings?: ComponentType<SettingsProps>; errorMessage: string | null };
 
 /** Salon d'attente : qui est là, l'invitation, et les places confiées à l'ordinateur. */
-export function TableLobby({ table, errorMessage }: { table: TableState; errorMessage: string | null }) {
+export function TableLobby({ table, Settings, errorMessage }: TableLobbyProps) {
   const { title, minPlayers, maxPlayers } = TABLE_GAMES[table.gameId];
   const { notice, invite, copyCode } = useInvite(title, `/${table.gameId}`, table.code);
   const isHost = table.hostId === table.myId;
@@ -54,6 +58,7 @@ export function TableLobby({ table, errorMessage }: { table: TableState; errorMe
             </li>
           )}
         </ul>
+        {Settings && <Settings options={table.options} onChange={isHost ? (options) => setTableOptions(table.gameId, options) : undefined} />}
         {isHost ? (
           <button type="button" className="btn btn--primary" onClick={startTable} disabled={missing > 0}>
             {missing > 0 ? 'En attente d’un autre joueur' : `Commencer à ${table.seats.length}`}

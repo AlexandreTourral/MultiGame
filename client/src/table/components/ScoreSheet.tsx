@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import type { BaseView, TableState } from '@district-noir/shared';
 import { Sheet } from '../../components/modals/Sheet';
 import { seatColor, seatName } from '../seats';
-import { leaveTable, startTable } from '../useTableSocket';
+import { backToLobby, leaveTable, startTable } from '../useTableSocket';
 
 export type ScoreRow = { id: string; gain?: string; total: string; detail?: ReactNode };
 
@@ -62,6 +62,11 @@ export function ScoreSheet({ table, view, title, rows, onNextRound }: ScoreSheet
         <button type="button" className="btn btn--secondary" onClick={() => setFolded(true)}>
           Regarder la table
         </button>
+        {over && table.hostId === table.myId && (
+          <button type="button" className="btn btn--secondary" onClick={backToLobby}>
+            Retour au salon
+          </button>
+        )}
         {over && (
           <button type="button" className="text-button" onClick={leaveTable}>
             Quitter

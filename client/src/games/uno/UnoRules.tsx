@@ -1,6 +1,7 @@
 import type { UnoCard } from '@district-noir/shared';
-import { UNO_TARGET_SCORE } from '@district-noir/shared';
+import { readUnoRules } from '@district-noir/shared';
 import { UnoCardFace } from './UnoCardFace';
+import { UnoRuleSummary } from './UnoRuleSummary';
 
 const SPECIALS: { card: UnoCard; title: string; text: string }[] = [
   { card: { id: 1, kind: 'draw2', color: 'blue', value: null }, title: '+2', text: 'Le suivant pioche 2 cartes et passe son tour.' },
@@ -12,12 +13,25 @@ const SPECIALS: { card: UnoCard; title: string; text: string }[] = [
     title: 'Joker +4',
     text: 'Le suivant pioche 4 cartes et passe. Permis seulement si tu n’as aucune carte de la couleur en cours… sauf si tu bluffes.',
   },
+  {
+    card: { id: 6, kind: 'shuffle', color: null, value: null },
+    title: 'Grand mélange',
+    text: 'En option : toutes les mains sont mélangées et redistribuées. Tu choisis la couleur.',
+  },
 ];
 
-export function UnoRules() {
+export function UnoRules({ options }: { options?: unknown }) {
   return (
     <>
-      <p>Débarrasse-toi de toutes tes cartes. Le premier à {UNO_TARGET_SCORE} points gagne la partie.</p>
+      <p>Débarrasse-toi de toutes tes cartes avant les autres.</p>
+      <section>
+        <h2 className="title title--section">{options ? 'Vos règles pour cette partie' : 'Vos règles maison'}</h2>
+        {options ? (
+          <UnoRuleSummary rules={readUnoRules(options)} />
+        ) : (
+          <p>Chacun joue au Uno à sa façon : dans le salon, l’hôte active ou coupe chaque règle avant de lancer la partie. Voici la règle officielle.</p>
+        )}
+      </section>
       <section>
         <h2 className="title title--section">À ton tour</h2>
         <p>Pose une carte de la même couleur, du même chiffre ou du même symbole que celle de la pile.</p>
@@ -48,7 +62,7 @@ export function UnoRules() {
       </section>
       <section>
         <h2 className="title title--section">Points</h2>
-        <p>Le gagnant de la manche marque les cartes des autres : leur chiffre, 20 par symbole, 50 par joker.</p>
+        <p>Le gagnant de la manche marque les cartes des autres : leur chiffre, 20 par symbole, 50 par joker. Le premier à 500 points gagne.</p>
       </section>
     </>
   );

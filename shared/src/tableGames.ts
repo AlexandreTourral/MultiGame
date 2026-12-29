@@ -12,7 +12,6 @@ export const TABLE_GAMES: Record<TableGameId, { title: string; minPlayers: numbe
 
 export const SKYJO_COLUMNS = 4;
 export const SKYJO_END_SCORE = 100;
-export const UNO_TARGET_SCORE = 500;
 export const FLIP7_TARGET_SCORE = 200;
 export const FLIP7_BONUS = 15;
 export const MOMO_ROUNDS_TO_WIN = 3;

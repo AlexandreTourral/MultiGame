@@ -3,6 +3,7 @@ import type { TableGameId, TableState } from '@district-noir/shared';
 
 const SESSION_KEY = 'multigame-table';
 const NAME_KEY = 'multigame-name';
+const optionsKey = (gameId: TableGameId) => `multigame-options-${gameId}`;
 
 export type TableSession = { gameId: TableGameId; code: string; token: string };
 
@@ -32,6 +33,9 @@ function write(storage: () => Storage, key: string, value: unknown) {
     // Stockage indisponible : la partie reste jouable, sans reprise après rechargement
   }
 }
+
+export const readOptions = (gameId: TableGameId) => read<unknown>(() => localStorage, optionsKey(gameId));
+export const saveOptions = (gameId: TableGameId, options: unknown) => write(() => localStorage, optionsKey(gameId), options);
 
 export const useTableStore = create<TableStore>((set) => ({
   table: null,

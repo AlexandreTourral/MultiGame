@@ -32,6 +32,8 @@ export function registerTables(io: Server) {
     );
     socket.on('table_add_bot', () => guard(() => manager.addBot(socket.id)));
     socket.on('table_remove_bot', (data) => guard(() => manager.removeBot(socket.id, data.seatId)));
+    socket.on('table_options', (options) => guard(() => manager.setOptions(socket.id, options)));
+    socket.on('table_lobby', () => guard(() => manager.backToLobby(socket.id)));
     socket.on('table_start', () => guard(() => manager.start(socket.id)));
     socket.on('table_action', (action) => guard(() => manager.act(socket.id, action)));
     socket.on('table_leave', () => guard(() => manager.leave(socket.id)));

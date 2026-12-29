@@ -1,54 +1,70 @@
 .tg--aventuriers-du-rail { --felt: #2f4a4d; --felt-deep: #16272a; }
 
-.rail-viewport { position: relative; flex: 1; min-height: 0; overflow: hidden; border-radius: 12px; background: #8fb4bd; }
+.rail-viewport { position: relative; flex: 1; align-self: center; max-width: 100%; min-height: 0; aspect-ratio: 1500 / 1060; overflow: hidden; border-radius: 12px; background: #4d8fa3; }
+.rail-viewport--zoomed { width: 100%; }
 .rail-viewport__scroll { width: 100%; height: 100%; overflow: auto; }
 .rail-map { display: block; width: 100%; height: 100%; }
 .rail-viewport--zoomed .rail-map { width: max(220%, 760px); height: auto; }
 .rail-zoom { position: absolute; left: 8px; bottom: 8px; min-height: 40px; padding: 0 14px; border: 0; border-radius: 8px; background: var(--ink); color: var(--paper); font-size: 15px; font-weight: 700; }
 
-.rail-map__land { fill: #efe3c6; stroke: #c3b184; stroke-width: 5; stroke-linejoin: round; }
+.rail-map__shore { fill: none; stroke: #fff; stroke-linejoin: round; }
+.rail-map__land { fill: url(#rail-land); stroke: #a98f5c; stroke-width: 2.5; stroke-linejoin: round; }
+.rail-map__grid { fill: none; stroke: #fff; stroke-width: 1.5; opacity: 0.16; }
+.rail-map__sea { fill: #e6f5f7; opacity: 0.75; font-family: Georgia, serif; font-size: 25px; font-style: italic; letter-spacing: 0.1em; text-anchor: middle; }
+.rail-map__compass { fill: #f7ecd0; stroke: #2c5563; stroke-width: 2; }
+
 .rail-route { cursor: pointer; }
-.rail-route rect { stroke: #4b4334; stroke-width: 1.6; }
+.rail-route__car { stroke: #3a2f22; stroke-width: 2; }
+.rail-route__shine { fill: #fff; opacity: 0.4; }
 .rail-route--claimed { cursor: default; }
-.rail-route--claimed rect { stroke: #14110c; stroke-width: 4; }
-.rail-route--selected rect { stroke: #000; stroke-width: 5; }
-.rail-route__hit { stroke: transparent; stroke-width: 30; stroke-linecap: round; }
+.rail-route--claimed .rail-route__car { stroke: #14110c; stroke-width: 3.5; }
+.rail-route--claimed .rail-route__shine { fill: #fff8dc; opacity: 0.95; }
+.rail-route--selected .rail-route__car { stroke: #000; stroke-width: 5; }
+.rail-route__hit { stroke: transparent; stroke-width: 34; stroke-linecap: round; }
 
 .rail-city { pointer-events: none; }
-.rail-city circle { fill: #fff; stroke: #2a2118; stroke-width: 5; }
-.rail-city text { fill: #1d1710; stroke: #efe3c6; stroke-width: 6; paint-order: stroke; font-size: 25px; font-weight: 700; text-anchor: middle; }
-.rail-city--goal circle { fill: #ffd23c; stroke: #a11f1f; stroke-width: 7; }
+.rail-city circle { fill: #fff8e6; stroke: #2a2118; stroke-width: 5; }
+.rail-city text { fill: #1d1710; stroke: #f3e8cb; stroke-width: 7; stroke-linejoin: round; paint-order: stroke; font-size: 27px; font-weight: 700; text-anchor: middle; }
+.rail-city--goal circle { fill: #ffd23c; stroke: #a11f1f; stroke-width: 8; }
+.rail-city--goal text { fill: #a11f1f; }
 
-.rail-card { position: relative; display: grid; place-items: center; flex: 1 1 0; min-width: 0; max-width: 84px; height: 44px; border: 2px solid rgb(255 255 255 / 0.75); border-radius: 7px; }
-.rail-card svg { height: 30px; max-width: 100%; }
-.rail-card b { position: absolute; top: 0; right: 5px; font-family: var(--font-title); font-size: 24px; font-weight: 400; line-height: 1.05; }
-.rail-card--red { background: #cf3a3a; }
-.rail-card--orange { background: #e0822a; }
-.rail-card--yellow { background: #eec93f; }
-.rail-card--green { background: #4a9c4e; }
-.rail-card--blue { background: #3478bd; }
-.rail-card--pink { background: #d973ae; }
-.rail-card--white { background: #f4f1e8; }
-.rail-card--black { background: #33333b; }
-.rail-card--loco { background: linear-gradient(100deg, #f08a8a, #f3bd74, #f2e18a, #9bd29d, #92bfe8, #dba0ce); }
+.rail-card { aspect-ratio: 10 / 7; flex: 1 1 0; min-width: 0; max-width: 104px; border: 2px solid #fff; border-radius: 8px; }
+.rail-card b { position: absolute; top: 0; right: 0; min-width: 34cqw; padding: 2px 5px; border-radius: 0 0 0 7px; background: var(--ink); color: #fff; font-family: var(--font-title); font-size: 21px; font-weight: 400; line-height: 1; text-align: center; }
+.rail-deck:is(button) { box-shadow: 0 0 0 2px var(--lamp-light); }
 
 .rail-market, .rail-hand { display: flex; justify-content: center; gap: 5px; flex: none; }
-.rail-hand { min-height: 48px; }
-.rail-hand .rail-card { max-width: 64px; height: 48px; place-items: end start; padding: 0 2px; }
-.rail-hand .rail-card svg { height: 22px; }
-.rail-deck { flex: 1 1 0; max-width: 84px; height: 44px; border: 2px solid #fff; border-radius: 7px; background: #7c3b2c; color: #fff; font-size: 14px; font-weight: 700; }
-.rail-deck:disabled { opacity: 0.6; }
+.rail-hand { min-height: 34px; }
+.rail-hand .rail-card { max-width: 72px; }
 
-.rail-ticket { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px 14px 8px 8px; border: 3px solid transparent; border-radius: 10px; background: #efe3c6; color: #1d1710; font-size: 18px; font-weight: 700; line-height: 1.25; text-align: left; }
-.rail-ticket svg { flex: none; width: 62px; }
-.rail-ticket polygon { fill: #cdbb8d; }
-.rail-ticket line { stroke: #a11f1f; stroke-width: 26; stroke-dasharray: 50 34; }
-.rail-ticket circle { fill: #a11f1f; }
+/* Billet à l'ancienne, avec ses bords perforés */
+.rail-ticket {
+  --hole: 5px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 18px;
+  border: 0;
+  background: linear-gradient(#f7ecd0, #ead9ae);
+  color: #2a1c10;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: left;
+  -webkit-mask: radial-gradient(circle at 0 50%, #0000 var(--hole), #000 calc(var(--hole) + 0.5px)) 0 0 / 51% 14px repeat-y, radial-gradient(circle at 100% 50%, #0000 var(--hole), #000 calc(var(--hole) + 0.5px)) 100% 0 / 51% 14px repeat-y;
+  mask: radial-gradient(circle at 0 50%, #0000 var(--hole), #000 calc(var(--hole) + 0.5px)) 0 0 / 51% 14px repeat-y, radial-gradient(circle at 100% 50%, #0000 var(--hole), #000 calc(var(--hole) + 0.5px)) 100% 0 / 51% 14px repeat-y;
+}
+.rail-ticket::after { content: ''; position: absolute; inset: 5px 10px; border: 1.5px solid #a8453a; pointer-events: none; }
+.rail-ticket svg { flex: none; width: 96px; border-radius: 3px; background: #7fb0bd; }
+.rail-ticket path { fill: #f7ecd0; }
+.rail-ticket line { stroke: #b3202a; stroke-width: 26; stroke-dasharray: 50 30; }
+.rail-ticket circle { fill: #b3202a; stroke: #fff; stroke-width: 14; }
 .rail-ticket__cities { flex: 1; }
 .rail-ticket__done { color: #1f7038; }
-.rail-ticket strong { font-family: var(--font-title); font-size: 40px; font-weight: 400; line-height: 1; }
-.rail-ticket--chosen, .rail-ticket--done { border-color: #3f9c5a; }
-.rail-ticket--chosen { box-shadow: 0 0 0 3px #3f9c5a; }
+.rail-ticket strong { display: grid; place-items: center; flex: none; width: 50px; height: 50px; border-radius: 50%; background: #a8453a; color: #fff4d8; font-family: var(--font-title); font-size: 32px; font-weight: 400; line-height: 1; }
+.rail-ticket--chosen, .rail-ticket--done { background: linear-gradient(#e3f2cf, #bfe0a4); }
+.rail-ticket--chosen::after, .rail-ticket--done::after { border: 3px solid #2f8a4c; }
 
 .rail-payment { display: flex; align-items: center; gap: 10px; min-height: 64px; padding: 8px 14px; border: 2px solid var(--line-strong); border-radius: 10px; background: var(--night); font-weight: 700; }
 .rail-payment span:first-child { margin-right: auto; }
@@ -57,10 +73,12 @@
 .rail-points { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; list-style: none; font-size: 16px; }
 .rail-points strong { display: block; font-family: var(--font-title); font-size: 34px; font-weight: 400; line-height: 1; color: var(--lamp); }
 
-.tg-cover--rail { background: #8fb4bd; }
+.tg-cover--rail { container-type: size; background: #5f9fb0; }
 .tg-cover--rail::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgb(13 28 34 / 0.85), transparent 75%); }
-.tg-cover--rail svg { position: absolute; right: -14%; bottom: -6%; width: 104%; }
+.tg-cover--rail svg { position: absolute; right: -30%; bottom: 0; width: 150%; }
+.tg-cover--rail > .rail-card { position: absolute; bottom: 4%; left: 6%; z-index: 1; width: min(52cqw, 46cqh); max-width: none; rotate: -5deg; }
+.tg-cover--rail > .rail-card + .rail-card { left: auto; right: 5%; bottom: 9%; rotate: 6deg; }
 
 @media (min-width: 900px) {
-  .rail-city text { font-size: 20px; }
+  .rail-city text { font-size: 21px; stroke-width: 6; }
 }

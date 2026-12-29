@@ -1,6 +1,7 @@
 import { randomBytes, randomUUID } from 'crypto';
 import type { TableGameId, TablePhase, TableState } from '../../../shared/src/types/table';
 import { TABLE_GAMES } from '../../../shared/src/tableGames';
+import { readUnoRules } from '../../../shared/src/unoRules';
 import { Flip7Engine } from '../games/Flip7Engine';
 import { SkyjoEngine } from '../games/SkyjoEngine';
 import { UnoEngine } from '../games/UnoEngine';
@@ -9,7 +10,7 @@ import { MomoEngine } from '../games/momo/MomoEngine';
 import { RailEngine } from '../games/rail/RailEngine';
 import { EnginePlayer, RuleError, TableEngine } from './TableEngine';
 
-const ENGINES: Record<TableGameId, new (players: EnginePlayer[]) => TableEngine> = {
+const ENGINES: Record<TableGameId, new (players: EnginePlayer[], options?: unknown) => TableEngine> = {
   skyjo: SkyjoEngine,
   uno: UnoEngine,
   'flip-7': Flip7Engine,
@@ -17,6 +18,9 @@ const ENGINES: Record<TableGameId, new (players: EnginePlayer[]) => TableEngine>
   momo: MomoEngine,
   'aventuriers-du-rail': RailEngine,
 };
+
+/** Nettoie les réglages choisis par l'hôte, pour les jeux qui en ont. */
+const READ_OPTIONS: Partial<Record<TableGameId, (raw: unknown) => unknown>> = { uno: readUnoRules };
 
 const BOT_NAMES = ['Ada', 'Basile', 'Colette', 'Désiré', 'Edmée', 'Félix'];
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -45,6 +49,7 @@ interface Table {
   phase: TablePhase;
   hostId: string;
   seats: Seat[];
+  options: unknown;
   engine: TableEngine | null;
   timer?: NodeJS.Timeout;
   cleanup?: NodeJS.Timeout;
@@ -62,7 +67,7 @@ export class TableManager {
   create(socketId: string, gameId: TableGameId, name: string): { code: string; token: string } {
     if (!Object.hasOwn(TABLE_GAMES, gameId)) throw new RuleError('Jeu inconnu.');
     const seat = this.newSeat(name, socketId);
-    const table: Table = { code: this.newCode(), gameId, phase: 'LOBBY', hostId: seat.id, seats: [seat], engine: null };
+    const table: Table = { code: this.newCode(), gameId, phase: 'LOBBY', hostId: seat.id, seats: [seat], options: READ_OPTIONS[gameId]?.(null) ?? null, engine: null };
     this.leave(socketId);
     this.tables.set(table.code, table);
     this.bySocket.set(socketId, { table, seat });
@@ -113,6 +118,27 @@ export class TableManager {
     this.publish(table);
   }
 
+  setOptions(socketId: string, raw: unknown) {
+    const { table } = this.hosted(socketId);
+    table.options = READ_OPTIONS[table.gameId]?.(raw) ?? null;
+    this.publish(table);
+  }
+
+  /** Après une partie, l'hôte ramène tout le monde au salon pour inviter ou changer les règles. */
+  backToLobby(socketId: string) {
+    const { table, seat } = this.located(socketId);
+    if (table.phase !== 'OVER') throw new RuleError('La partie n’est pas finie.');
+    if (table.hostId !== seat.id) throw new RuleError('Seul l’hôte de la partie peut faire ça.');
+    this.openLobby(table);
+  }
+
+  private openLobby(table: Table) {
+    table.seats = table.seats.filter((s) => !s.left);
+    table.phase = 'LOBBY';
+    table.engine = null;
+    this.publish(table);
+  }
+
   /** Lance la partie, ou la revanche quand la précédente est finie. */
   start(socketId: string) {
     const { table } = this.located(socketId);
@@ -123,11 +149,10 @@ export class TableManager {
     if (seats.length < minPlayers) {
       if (table.phase === 'LOBBY') throw new RuleError(`Il faut au moins ${minPlayers} joueurs.`);
       // Les autres sont partis : retour au salon pour inviter quelqu'un
-      Object.assign(table, { seats, phase: 'LOBBY', engine: null, hostId: seats.find((s) => !s.isBot)!.id });
-      return this.publish(table);
+      return this.openLobby(table);
     }
     table.seats = seats;
-    table.engine = new ENGINES[table.gameId](seats.map(({ id, name }) => ({ id, name })));
+    table.engine = new ENGINES[table.gameId](seats.map(({ id, name }) => ({ id, name })), table.options);
     table.phase = 'PLAYING';
     this.publish(table);
   }
@@ -206,6 +231,7 @@ export class TableManager {
         phase: table.phase,
         hostId: table.hostId,
         myId: seat.id,
+        options: table.options,
         seats,
         view: table.engine?.viewFor(seat.id) ?? null,
       });

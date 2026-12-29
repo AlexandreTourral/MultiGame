@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import type { TableGameId } from '@district-noir/shared';
 import { isSocketServerConfigured } from '../socket/socket';
 import { tableSocket } from './socket';
-import { useTableStore } from './tableStore';
+import { readOptions, saveOptions, useTableStore } from './tableStore';
 
 const ERROR_MS = 3500;
 let errorTimer: ReturnType<typeof setTimeout> | undefined;
@@ -58,11 +58,24 @@ function whenConnected(run: () => void) {
 }
 
 export const createTable = (gameId: TableGameId, name: string) =>
-  whenConnected(() => tableSocket.emit('table_create', { gameId, name }));
+  whenConnected(() => {
+    tableSocket.emit('table_create', { gameId, name });
+    const options = readOptions(gameId);
+    if (options) tableSocket.emit('table_options', options);
+  });
 export const joinTable = (gameId: TableGameId, code: string, name: string) =>
   whenConnected(() => tableSocket.emit('table_join', { gameId, code, name }));
 export const addBot = () => whenConnected(() => tableSocket.emit('table_add_bot'));
 export const removeBot = (seatId: string) => whenConnected(() => tableSocket.emit('table_remove_bot', { seatId }));
+/** Les réglages de l'hôte sont gardés pour ses prochaines parties. */
+export const setTableOptions = (gameId: TableGameId, options: unknown) =>
+  whenConnected(() => {
+    saveOptions(gameId, options);
+    // Affiché tout de suite, sans attendre l'aller-retour avec le serveur
+    useTableStore.setState(({ table }) => ({ table: table && { ...table, options } }));
+    tableSocket.emit('table_options', options);
+  });
+export const backToLobby = () => whenConnected(() => tableSocket.emit('table_lobby'));
 export const startTable = () => whenConnected(() => tableSocket.emit('table_start'));
 export const sendTableAction = (action: unknown) => whenConnected(() => tableSocket.emit('table_action', action));
 

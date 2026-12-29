@@ -13,3 +13,4 @@ export type * from './types/games/rail';
 export * from './tableGames';
 export * from './railMap';
 export * from './level8';
+export * from './unoRules';

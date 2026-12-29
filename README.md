@@ -14,7 +14,7 @@ Bibliothèque de jeux en ligne : **District Noir** (2 joueurs) et six jeux de ta
 
 Pour ajouter un jeu : son moteur dans `TableManager`, son titre dans `shared/src/tableGames.ts`, sa page dans `client/src/games/tableRoutes.tsx` et son affiche dans `registry.ts`.
 
-Les tests des règles se lancent avec `npm test --workspace=server`. Le dictionnaire de Momo (`server/data/mots-fr.txt.gz`) vient de `an-array-of-french-words`, sous licence MIT. La carte de France du jeu de trains et toutes les illustrations sont dessinées pour ce site.
+Les tests des règles se lancent avec `npm test --workspace=server`. Le dictionnaire de Momo (`server/data/mots-fr.txt.gz`) vient de `an-array-of-french-words`, sous licence MIT. La carte d'Europe du jeu de trains s'appuie sur les côtes de Natural Earth (domaine public). Les cartes des jeux de table sont des SVG originaux, produits par les scripts de `client/scripts/cards` (par exemple `node client/scripts/cards/uno.mjs`).
 
 # District Noir Online
 

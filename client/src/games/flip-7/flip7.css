@@ -1,17 +1,17 @@
 .tg--flip-7 { --felt: #0f4a4c; --felt-deep: #072a2e; }
 
-.flip7-card { display: grid; place-items: center; border: 2px solid #17353a; background: #fff3d9; font-family: var(--font-title); animation: flip7-in 0.45s var(--ease-out); }
-.flip7-card::before { content: ''; position: absolute; inset: 7cqw; border: 2cqw solid hsl(var(--hue, 40) 62% 46%); border-radius: 6cqw; }
-.flip7-card b { font-size: 70cqw; font-weight: 400; line-height: 1; color: hsl(var(--hue, 40) 68% 36%); }
-.flip7-card i { padding: 0 10cqw; font-size: 25cqw; font-style: normal; line-height: 1; text-align: center; color: #fff; }
-.flip7-card--modifier { background: #f2b632; }
-.flip7-card--modifier::before { border-color: #17353a; }
-.flip7-card--modifier b { font-size: 52cqw; color: #17353a; }
-.flip7-card--freeze { background: #2f8fc4; --hue: 200; }
-.flip7-card--flip3 { background: #b8452f; --hue: 20; }
-.flip7-card--second { background: #a8326c; --hue: 330; }
-.flip7-card--bust { background: #d8433b; }
-.flip7-card--bust b { color: #fff; }
+.flip7-card { font-family: var(--font-title); animation: flip7-in 0.45s var(--ease-out); }
+.flip7-card b { position: absolute; inset: 0; display: grid; place-items: center; margin: auto; color: #33172a; font-size: 47cqw; font-weight: 400; line-height: 1; }
+.flip7-card--modifier b { font-size: 42cqw; }
+.flip7-card i { position: absolute; inset: auto 9cqw 11cqw; color: #fff6dd; font-size: 17cqw; font-style: normal; line-height: 1; text-align: center; text-shadow: 0 1px 3px rgb(0 0 0 / 0.7); }
+.flip7-card--bust { box-shadow: 0 0 0 3px #ff5a4d; }
+.flip7-card--bust::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top right, transparent 47%, #ff3b30 47% 53%, transparent 53%); }
+/* En petit, le chiffre passe avant la rosace */
+@container (max-width: 48px) {
+  .flip7-card b { width: 84cqw; height: 84cqw; border-radius: 50%; background: #fff5dc; font-size: 66cqw; }
+  .flip7-card--modifier b { font-size: 50cqw; }
+  .flip7-card i { display: none; }
+}
 
 @keyframes flip7-in { from { transform: rotateY(90deg) scale(1.15); } }
 

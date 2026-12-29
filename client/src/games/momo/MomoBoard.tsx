@@ -3,6 +3,7 @@ import { MOMO_ROUNDS_TO_WIN } from '@district-noir/shared';
 import { Notice } from '../../table/components/Notice';
 import { PlayerStrip } from '../../table/components/PlayerStrip';
 import { ScoreSheet } from '../../table/components/ScoreSheet';
+import { TurnTimer } from '../../table/components/TurnTimer';
 import { fromMySeat, seatName } from '../../table/seats';
 import type { BoardProps } from '../../table/types';
 import { MomoCardFace } from './MomoCardFace';
@@ -81,14 +82,11 @@ export function MomoBoard({ table, view, act }: BoardProps<MomoView, MomoAction>
       </section>
 
       {view.remainingMs !== null && (
-        <div className="momo-timer" key={view.notice.id} aria-hidden="true">
-          <span
-            style={{
-              animationDuration: `${view.remainingMs}ms`,
-              width: view.phase === 'SEARCH' ? `${Math.min(100, (view.remainingMs / SEARCH_MS) * 100)}%` : '100%',
-            }}
-          />
-        </div>
+        <TurnTimer
+          key={view.notice.id}
+          remainingMs={view.remainingMs}
+          from={view.phase === 'SEARCH' ? Math.min(100, (view.remainingMs / SEARCH_MS) * 100) : 100}
+        />
       )}
 
       {view.phase === 'REVEAL' && result ? (

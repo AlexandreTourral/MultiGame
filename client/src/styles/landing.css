@@ -59,7 +59,7 @@
 }
 
 .cover { position: absolute; inset: 0; overflow: hidden; border-bottom: 100px solid var(--ink); }
-.cover img { position: absolute; bottom: -34px; left: -130px; width: 570px; max-width: none; }
+.cover > img { position: absolute; bottom: -34px; left: -130px; width: 570px; max-width: none; }
 .cover .lamp { position: absolute; right: -34px; bottom: 0; height: 74%; }
 
 @media (hover: hover) {
@@ -69,14 +69,14 @@
 /* Affiches des jeux de table : quatre cartes en éventail */
 .game-card__title--long { font-size: 62px; max-width: 4.2em; }
 .tg-cover { container-type: size; }
-.tg-cover > .tg-card { position: absolute; bottom: 5%; left: 50%; width: min(38cqw, 34cqh); box-shadow: 0 10px 30px rgb(0 0 0 / 0.35); border-width: 4px; transform-origin: 50% 150%; }
+.tg-cover > .tg-card { position: absolute; bottom: 5%; left: 50%; width: min(38cqw, 34cqh); box-shadow: 0 10px 30px rgb(0 0 0 / 0.35); transform-origin: 50% 150%; }
 .tg-cover > .tg-card:nth-child(1) { transform: translateX(-50%) rotate(-27deg); }
 .tg-cover > .tg-card:nth-child(2) { transform: translateX(-50%) rotate(-9deg); }
 .tg-cover > .tg-card:nth-child(3) { transform: translateX(-50%) rotate(9deg); }
 .tg-cover > .tg-card:nth-child(4) { transform: translateX(-50%) rotate(27deg); }
-.tg-cover--skyjo { background: linear-gradient(170deg, #1c4a6e, #3b87b5); }
+.tg-cover--skyjo { background: linear-gradient(170deg, #16204f, #4c6fc0); }
 .tg-cover--skyjo > .tg-card { box-shadow: none; }
-.tg-cover--uno { background: linear-gradient(170deg, #6d1a2c, #a93341); }
+.tg-cover--uno { background: linear-gradient(170deg, #1c1038, #5a2f8f); }
 .tg-cover--flip7 { background: linear-gradient(170deg, #0f4a4c, #1f8a83); }
 .tg-cover--level8 { background: linear-gradient(170deg, #35297a, #6b52b8); }
-.tg-cover--momo { background: linear-gradient(170deg, #54306e, #a5578f); }
+.tg-cover--momo { background: linear-gradient(170deg, #ff4f8b, #ffb02e); }

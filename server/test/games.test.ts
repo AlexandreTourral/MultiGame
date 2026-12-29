@@ -2,6 +2,9 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { extendGroup } from '../../shared/src/level8';
 import { LEVELS } from '../../shared/src/tableGames';
+import { OFFICIAL_UNO_RULES, UNO_TOGGLES, readUnoRules } from '../../shared/src/unoRules';
+import type { UnoRules } from '../../shared/src/unoRules';
+import type { UnoCard } from '../../shared/src/types/games/uno';
 import { RAIL_ROUTES } from '../../shared/src/railMap';
 import type { Level8Card, Level8Color } from '../../shared/src/types/games/level8';
 import type { MomoCard } from '../../shared/src/types/games/momo';
@@ -165,6 +168,7 @@ test('Uno : un +4 bluffé se retourne contre son auteur', () => {
   const s = inside(engine);
   const card = (id: number, kind: string, color: string | null, value: number | null) => ({ id: 1000 + id, kind, color, value });
   Object.assign(s, { currentId: 'a', color: 'red', phase: 'PLAY', drawnId: null, direction: 1 });
+  s.discard = [card(0, 'number', 'red', 9)];
   s.seats[0].hand = [card(1, 'wild4', null, null), card(2, 'number', 'red', 3), card(3, 'number', 'blue', 3)];
   s.seats[1].hand = [card(4, 'number', 'green', 1)];
   engine.act('a', { type: 'PLAY', cardId: 1001, color: 'green' });
@@ -173,6 +177,73 @@ test('Uno : un +4 bluffé se retourne contre son auteur', () => {
   assert.equal(s.seats[0].hand.length, 6);
   assert.equal(s.seats[1].hand.length, 1);
   assert.deepEqual(engine.waitingFor(), ['b']);
+});
+
+/** Partie de Uno préparée : A commence, sur un 5 rouge. */
+function unoTable(rules: Partial<UnoRules>, hands: UnoCard[][]) {
+  const engine = new UnoEngine(seated(hands.length), { ...OFFICIAL_UNO_RULES, ...rules });
+  const s = inside(engine);
+  Object.assign(s, { currentId: 'a', color: 'red', phase: 'PLAY', drawnId: null, penalty: null, direction: 1, exposedId: null });
+  s.discard.push(uno(999, 'number', 'red', 5));
+  hands.forEach((hand, i) => (s.seats[i].hand = hand));
+  const sizes = () => s.seats.map((p: { hand: unknown[] }) => p.hand.length);
+  return { engine, s, sizes };
+}
+const uno = (id: number, kind: UnoCard['kind'], color: UnoCard['color'], value: number | null = null): UnoCard => ({ id: 1000 + id, kind, color, value });
+const filler = (id: number) => uno(id, 'number', 'yellow', 1);
+
+test('Uno : chaque mélange de règles donne une partie qui se termine', () => {
+  const toggles = UNO_TOGGLES.flatMap((g) => g.rules.map((r) => r.key));
+  for (let i = 0; i < 150; i++) {
+    const rules: Record<string, unknown> = { target: 0, handSize: pickOne([3, 7, 12]), scoring: pickOne(['winner', 'loser']) };
+    toggles.forEach((key) => (rules[key] = Math.random() < 0.5));
+    const engine = new UnoEngine(seated(2 + (i % 5)), rules);
+    const total = rules.shuffleCard ? 109 : 108;
+    playOut(engine, () => {
+      const s = inside(engine);
+      const inHands = s.seats.reduce((sum: number, seat: { hand: unknown[] }) => sum + seat.hand.length, 0);
+      assert.equal(s.deck.length + s.discard.length + inHands, total);
+    });
+  }
+});
+const pickOne = <T,>(items: T[]): T => items[Math.floor(Math.random() * items.length)];
+
+test('Uno : les +2 se cumulent, et une Inversion renvoie le total', () => {
+  const { engine, sizes } = unoTable({ stackSame: true, deflect: true }, [
+    [uno(1, 'draw2', 'red'), filler(2), filler(3)],
+    [uno(4, 'draw2', 'blue'), filler(5), filler(6)],
+    [uno(7, 'reverse', 'blue'), filler(8), filler(9)],
+  ]);
+  engine.act('a', { type: 'PLAY', cardId: 1001 });
+  engine.act('b', { type: 'PLAY', cardId: 1004 });
+  assert.equal(engine.viewFor('c').penalty?.count, 4);
+  engine.act('c', { type: 'PLAY', cardId: 1007 });
+  assert.deepEqual(sizes(), [2, 6, 2]);
+  assert.deepEqual(engine.waitingFor(), ['a']);
+});
+
+test('Uno : interception, 7 et doublons', () => {
+  const jump = unoTable({ jumpIn: true }, [[filler(1), filler(2)], [filler(3), filler(4)], [uno(5, 'number', 'red', 5), filler(6), filler(7)]]);
+  jump.engine.act('c', { type: 'PLAY', cardId: 1005 });
+  assert.deepEqual(jump.engine.waitingFor(), ['a']);
+  assert.throws(() => jump.engine.act('b', { type: 'PLAY', cardId: 1003 }), RuleError);
+
+  const swap = unoTable({ sevenSwap: true }, [[uno(1, 'number', 'red', 7), filler(2), filler(3), filler(4)], [filler(5)], [filler(6), filler(7)]]);
+  swap.engine.act('a', { type: 'PLAY', cardId: 1001 });
+  swap.engine.act('a', { type: 'SWAP', targetId: 'b' });
+  assert.deepEqual(swap.sizes(), [1, 3, 2]);
+
+  const twins = unoTable({ multiples: true }, [[uno(1, 'number', 'red', 3), uno(2, 'number', 'blue', 3), filler(3), filler(4)], [filler(5)]]);
+  twins.engine.act('a', { type: 'PLAY', cardId: 1001 });
+  twins.engine.act('a', { type: 'PLAY', cardId: 1002 });
+  assert.deepEqual(twins.engine.waitingFor(), ['b']);
+  assert.equal(twins.engine.viewFor('b').color, 'blue');
+});
+
+test('Uno : pas de fin sur une carte spéciale, et réglages inconnus ignorés', () => {
+  const { engine } = unoTable({ noSpecialFinish: true }, [[uno(1, 'skip', 'red')], [filler(2)]]);
+  assert.throws(() => engine.act('a', { type: 'PLAY', cardId: 1001 }), RuleError);
+  assert.deepEqual(readUnoRules({ handSize: 9999, jumpIn: 'oui', target: null }), OFFICIAL_UNO_RULES);
 });
 
 test('Uno : oublier son annonce coûte 2 cartes', () => {
@@ -250,8 +321,8 @@ test('Momo : inversions, annulations et lettres cumulées', () => {
 
 test('Rail : plus long chemin et billets', () => {
   const route = (from: string, to: string) => RAIL_ROUTES.find((r) => r.from === from && r.to === to)!;
-  const line = [route('brest', 'rennes'), route('rennes', 'nantes'), route('brest', 'nantes'), route('caen', 'rennes')];
+  const line = [route('porto', 'lisbonne'), route('lisbonne', 'madrid'), route('porto', 'madrid'), route('madrid', 'bordeaux')];
   assert.equal(longestPath(line), line.reduce((sum, r) => sum + r.length, 0));
   assert.equal(longestPath([]), 0);
-  assert.equal(cheapestPath('brest', 'nice', () => Infinity), null);
+  assert.equal(cheapestPath('brest', 'moscou', () => Infinity), null);
 });
