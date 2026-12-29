@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { FormEvent } from 'react';
+import type { FormEvent, ReactNode } from 'react';
 import { LampScene } from './LampScene';
 import { NameField } from './NameField';
 
@@ -12,9 +12,19 @@ type JoinScreenProps = {
   errorMessage: string | null;
   onBack: () => void;
   onJoin: (code: string) => void;
+  /** Illustration au-dessus du formulaire. */
+  scene?: ReactNode;
 };
 
-export function JoinScreen({ name, onNameChange, initialCode, errorMessage, onBack, onJoin }: JoinScreenProps) {
+export function JoinScreen({
+  name,
+  onNameChange,
+  initialCode,
+  errorMessage,
+  onBack,
+  onJoin,
+  scene = <LampScene figures={2} />,
+}: JoinScreenProps) {
   const [code, setCode] = useState(initialCode.slice(0, CODE_LENGTH));
   const canJoin = code.length === CODE_LENGTH && name.trim().length > 0;
   const submit = (e: FormEvent) => {
@@ -28,7 +38,7 @@ export function JoinScreen({ name, onNameChange, initialCode, errorMessage, onBa
         ← Retour
       </button>
       <div className="lobby__scene">
-        <LampScene figures={2} />
+        {scene}
       </div>
       <form className="lobby__content" onSubmit={submit}>
         <h1 className="title title--screen">Rejoindre une partie</h1>

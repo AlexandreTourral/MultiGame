@@ -1,0 +1,41 @@
+.tg--level-8 { --felt: #2b2350; --felt-deep: #161129; }
+
+.l8-card { background: #f7f4ec; color: var(--tone); border: 2px solid var(--tone); font-family: var(--font-title); }
+.l8-card b { position: absolute; top: 5cqw; left: 9cqw; font-size: 58cqw; font-weight: 400; line-height: 1; }
+.l8-card svg { position: absolute; right: 8cqw; bottom: 8cqw; width: 38cqw; }
+.l8-card i { position: absolute; inset: 0; display: grid; place-items: center; font-size: 34cqw; font-style: normal; }
+.l8-card--red { --tone: #cf3340; }
+.l8-card--orange { --tone: #d9701a; }
+.l8-card--yellow { --tone: #b58a00; }
+.l8-card--green { --tone: #2f8a4c; }
+.l8-card--blue { --tone: #2869bd; }
+.l8-card--purple { --tone: #7d3fb3; }
+.l8-card--joker { --tone: #f2b632; background: conic-gradient(from 30deg, #cf3340, #d9701a, #d9b11a, #2f8a4c, #2869bd, #7d3fb3, #cf3340); }
+.l8-card--joker i { color: #fff; text-shadow: 0 0 6px #000; }
+.l8-card--skip { --tone: #1d1b22; background: #ffd9d4; }
+.l8-card--marked { box-shadow: 0 0 0 3px var(--lamp); }
+.l8-card--selected { transform: translateY(-14px); box-shadow: 0 0 0 3px #fff; }
+
+.l8-table { flex: 1; display: flex; flex-direction: column; gap: 6px; min-height: 0; overflow-y: auto; list-style: none; width: 100%; max-width: 900px; margin-inline: auto; }
+.l8-seat { display: flex; align-items: center; gap: 8px; flex: none; min-height: 50px; padding: 3px 8px; border: 2px solid transparent; border-radius: 10px; background: rgb(0 0 0 / 0.22); }
+.l8-seat--active { border-color: var(--lamp); }
+.l8-seat__who { flex: none; width: 92px; min-width: 0; }
+.l8-seat__info { display: block; font-size: 13px; line-height: 1.25; color: #d3cdea; }
+.l8-seat__groups { flex: 1; display: flex; flex-wrap: wrap; gap: 5px; min-width: 0; }
+.l8-seat__discard { flex: none; width: 30px; }
+.l8-seat__skip { min-height: 44px; font-size: 15px; }
+.l8-group { display: flex; padding: 2px; border: 2px solid transparent; border-radius: 6px; background: none; }
+.l8-group .tg-card { width: 24px; }
+.l8-group .tg-card + .tg-card { margin-left: -4px; }
+.l8-group--open { border-color: var(--lamp-light); background: rgb(255 224 138 / 0.2); }
+
+.l8-goal { display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 16px; font-weight: 600; line-height: 1.2; }
+.l8-goal__level { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--lamp); color: var(--ink); font-family: var(--font-title); font-size: 24px; font-weight: 400; }
+.l8-goal .text-button { flex: none; font-size: 14px; }
+.l8-levels { display: grid; gap: 6px; padding-left: 1.4em; font-size: 17px; }
+
+@media (min-width: 700px) {
+  .l8-seat__who { width: 170px; }
+  .l8-group .tg-card { width: 36px; }
+  .l8-seat__discard { width: 46px; }
+}

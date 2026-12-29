@@ -8,6 +8,7 @@ import {
   PlayerAction,
 } from '@district-noir/shared';
 import { RoomManager } from './rooms/RoomManager';
+import { registerTables } from './tables/tableSockets';
 
 const app = express();
 app.use(cors({ origin: '*' }));
@@ -19,6 +20,7 @@ const io = new Server<ClientToServerEvents, ServerToClientEvents>(httpServer, {
 });
 
 const roomManager = new RoomManager();
+registerTables(io);
 
 app.get('/health', (_req, res) => res.json({ ok: true }));
 

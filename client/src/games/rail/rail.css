@@ -1,0 +1,66 @@
+.tg--aventuriers-du-rail { --felt: #2f4a4d; --felt-deep: #16272a; }
+
+.rail-viewport { position: relative; flex: 1; min-height: 0; overflow: hidden; border-radius: 12px; background: #8fb4bd; }
+.rail-viewport__scroll { width: 100%; height: 100%; overflow: auto; }
+.rail-map { display: block; width: 100%; height: 100%; }
+.rail-viewport--zoomed .rail-map { width: max(220%, 760px); height: auto; }
+.rail-zoom { position: absolute; left: 8px; bottom: 8px; min-height: 40px; padding: 0 14px; border: 0; border-radius: 8px; background: var(--ink); color: var(--paper); font-size: 15px; font-weight: 700; }
+
+.rail-map__land { fill: #efe3c6; stroke: #c3b184; stroke-width: 5; stroke-linejoin: round; }
+.rail-route { cursor: pointer; }
+.rail-route rect { stroke: #4b4334; stroke-width: 1.6; }
+.rail-route--claimed { cursor: default; }
+.rail-route--claimed rect { stroke: #14110c; stroke-width: 4; }
+.rail-route--selected rect { stroke: #000; stroke-width: 5; }
+.rail-route__hit { stroke: transparent; stroke-width: 30; stroke-linecap: round; }
+
+.rail-city { pointer-events: none; }
+.rail-city circle { fill: #fff; stroke: #2a2118; stroke-width: 5; }
+.rail-city text { fill: #1d1710; stroke: #efe3c6; stroke-width: 6; paint-order: stroke; font-size: 25px; font-weight: 700; text-anchor: middle; }
+.rail-city--goal circle { fill: #ffd23c; stroke: #a11f1f; stroke-width: 7; }
+
+.rail-card { position: relative; display: grid; place-items: center; flex: 1 1 0; min-width: 0; max-width: 84px; height: 44px; border: 2px solid rgb(255 255 255 / 0.75); border-radius: 7px; }
+.rail-card svg { height: 30px; max-width: 100%; }
+.rail-card b { position: absolute; top: 0; right: 5px; font-family: var(--font-title); font-size: 24px; font-weight: 400; line-height: 1.05; }
+.rail-card--red { background: #cf3a3a; }
+.rail-card--orange { background: #e0822a; }
+.rail-card--yellow { background: #eec93f; }
+.rail-card--green { background: #4a9c4e; }
+.rail-card--blue { background: #3478bd; }
+.rail-card--pink { background: #d973ae; }
+.rail-card--white { background: #f4f1e8; }
+.rail-card--black { background: #33333b; }
+.rail-card--loco { background: linear-gradient(100deg, #f08a8a, #f3bd74, #f2e18a, #9bd29d, #92bfe8, #dba0ce); }
+
+.rail-market, .rail-hand { display: flex; justify-content: center; gap: 5px; flex: none; }
+.rail-hand { min-height: 48px; }
+.rail-hand .rail-card { max-width: 64px; height: 48px; place-items: end start; padding: 0 2px; }
+.rail-hand .rail-card svg { height: 22px; }
+.rail-deck { flex: 1 1 0; max-width: 84px; height: 44px; border: 2px solid #fff; border-radius: 7px; background: #7c3b2c; color: #fff; font-size: 14px; font-weight: 700; }
+.rail-deck:disabled { opacity: 0.6; }
+
+.rail-ticket { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px 14px 8px 8px; border: 3px solid transparent; border-radius: 10px; background: #efe3c6; color: #1d1710; font-size: 18px; font-weight: 700; line-height: 1.25; text-align: left; }
+.rail-ticket svg { flex: none; width: 62px; }
+.rail-ticket polygon { fill: #cdbb8d; }
+.rail-ticket line { stroke: #a11f1f; stroke-width: 26; stroke-dasharray: 50 34; }
+.rail-ticket circle { fill: #a11f1f; }
+.rail-ticket__cities { flex: 1; }
+.rail-ticket__done { color: #1f7038; }
+.rail-ticket strong { font-family: var(--font-title); font-size: 40px; font-weight: 400; line-height: 1; }
+.rail-ticket--chosen, .rail-ticket--done { border-color: #3f9c5a; }
+.rail-ticket--chosen { box-shadow: 0 0 0 3px #3f9c5a; }
+
+.rail-payment { display: flex; align-items: center; gap: 10px; min-height: 64px; padding: 8px 14px; border: 2px solid var(--line-strong); border-radius: 10px; background: var(--night); font-weight: 700; }
+.rail-payment span:first-child { margin-right: auto; }
+.rail-payment .rail-card { flex: none; width: 72px; }
+.rail-blocked { color: #ff9a90; }
+.rail-points { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; list-style: none; font-size: 16px; }
+.rail-points strong { display: block; font-family: var(--font-title); font-size: 34px; font-weight: 400; line-height: 1; color: var(--lamp); }
+
+.tg-cover--rail { background: #8fb4bd; }
+.tg-cover--rail::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgb(13 28 34 / 0.85), transparent 75%); }
+.tg-cover--rail svg { position: absolute; right: -14%; bottom: -6%; width: 104%; }
+
+@media (min-width: 900px) {
+  .rail-city text { font-size: 20px; }
+}

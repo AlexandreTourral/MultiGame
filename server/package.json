@@ -4,6 +4,7 @@
   "scripts": {
     "dev": "tsx --tsconfig tsconfig.json watch src/index.ts",
     "build": "tsc",
+    "test": "tsx --tsconfig tsconfig.json --test test/*.test.ts",
     "start": "node dist/server/src/index.js"
   },
   "dependencies": {

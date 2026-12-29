@@ -1,0 +1,19 @@
+/* Base des cartes des jeux de table : les tailles internes sont proportionnelles à la largeur.
+   Chargée avant les styles de chaque jeu, qui la complètent. */
+.tg-card {
+  position: relative;
+  display: block;
+  flex: none;
+  width: 100%;
+  padding: 0;
+  aspect-ratio: 5 / 7;
+  overflow: hidden;
+  container-type: inline-size;
+  border: 0;
+  border-radius: 9% / 6.5%;
+  background: var(--panel);
+  transition: transform 0.15s, filter 0.2s;
+}
+.tg-card--dimmed { filter: brightness(0.55); }
+.tg-card--empty { border: 1px dashed rgb(255 255 255 / 0.25); background: none; }
+button.tg-card:active { transform: scale(0.95); }
