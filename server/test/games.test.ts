@@ -432,17 +432,17 @@ for (const count of [4, 5, 6]) {
 }
 
 test('Présages : les effets de fin de tour s’appliquent tous ensemble', () => {
-  // Exemple de la règle : Le Calme part à cause du rouge, Le Secret gagne
-  assert.deepEqual(resolveTrick([24, 4, 2, 10]), { winner: 24, discarded: [4, 10, 24] });
+  // Exemple de la règle officielle : Le Secret gagne, Le Calme et L'Été partent
+  assert.deepEqual(resolveTrick([18, 5, 11, 4, 24, 8]), { winner: 24, discarded: [4, 11, 24] });
   // La Vie et La Mort s'emportent l'une l'autre
-  assert.deepEqual(resolveTrick([1, 27, 29]).discarded, [1, 27, 29]);
+  assert.deepEqual(resolveTrick([1, 8, 30]).discarded, [1, 8, 30]);
   // La Malice compte dans toutes les couleurs
   assert.deepEqual(resolveTrick([23, 17, 30]).discarded, [17, 30]);
   assert.equal(resolveTrick([9, 20, 26]).winner, 20);
-  assert.equal(resolveTrick([5, 20, 26]).winner, 5);
-  // La Force ne part que si elle gagne
-  assert.deepEqual(resolveTrick([29, 14, 35]).discarded, [14, 35]);
-  assert.deepEqual(resolveTrick([29, 30, 5, 14]).discarded, [5]);
+  assert.equal(resolveTrick([5, 12, 26]).winner, 5);
+  // La Peur ne part que si elle gagne
+  assert.deepEqual(resolveTrick([9, 14, 30]).discarded, [30]);
+  assert.deepEqual(resolveTrick([9, 14]).discarded, [14]);
 });
 
 /** Partie de Présages préparée : A commence, équipes A+C contre B+D. */
@@ -471,25 +471,43 @@ test('Présages : La Loi oblige les suivants, sauf s’ils ne peuvent pas', () =
   assert.deepEqual(engine.waitingFor(), ['c']);
 });
 
-test('Présages : La Malice change de propriétaire, La Ruse fait rejouer', () => {
-  const { engine, s, play, choose } = presagesTable([[17, 1, 2], [20, 3, 21], [12, 6, 7], [8, 9, 10]]);
-  play('a', 17);
+test('Présages : Le Rêve change de propriétaire ou reste, La Colère fait rejouer', () => {
+  const { engine, s, play, choose } = presagesTable([[21, 1, 2], [20, 3, 19], [28, 6, 7], [8, 9, 10]]);
+  play('a', 21);
   choose('a', 'b');
   play('b', 3);
   assert.deepEqual(engine.waitingFor(), ['c']);
-  play('c', 12);
+  play('c', 28);
   choose('c', 'a');
   assert.throws(() => play('a', 3), RuleError);
   play('a', 1);
   assert.deepEqual(engine.waitingFor(), ['d']);
   assert.deepEqual(s.seats[0].hand, [2, 3]);
-  assert.equal(s.holder('b').value, 17);
+  assert.equal(s.holder('b').value, 21);
+
+  const kept = presagesTable([[21, 1, 2], [20, 3, 19], [28, 6, 7], [8, 9, 10]]);
+  kept.play('a', 21);
+  kept.choose('a');
+  assert.deepEqual(kept.engine.waitingFor(), ['b']);
+});
+
+test('Présages : La Trahison lève La Loi, et la carte posée agit pour son nouveau propriétaire', () => {
+  const { engine, s, play, choose } = presagesTable([[15, 1, 2], [29, 24, 3], [4, 6, 7], [8, 9, 10]]);
+  play('a', 15);
+  engine.act('a', { type: 'LAW', law: 'HIGHER' });
+  play('b', 29);
+  choose('b', 'a', 24);
+  assert.equal(engine.viewFor('b').law, null);
+  assert.deepEqual(s.seats[1].hand, [3, 15]);
+  assert.equal(engine.viewFor('a').pending?.byId, 'a');
+  assert.equal(engine.viewFor('a').pending?.step, 'SHOW');
 });
 
 test('Présages : les échanges gardent les cartes secrètes', () => {
   const { engine, s, play, choose } = presagesTable([[30, 1, 2], [20, 3, 21], [24, 6, 7], [8, 9, 10]]);
   play('a', 30);
   choose('a', 'b', 1);
+  assert.deepEqual(engine.viewFor('b').hand, [20, 3, 21]);
   assert.throws(() => choose('b', undefined, 1), RuleError);
   choose('b', undefined, 21);
   assert.deepEqual(s.seats[0].hand, [2, 21]);
@@ -502,14 +520,17 @@ test('Présages : les échanges gardent les cartes secrètes', () => {
   assert.equal(engine.viewFor('a').shown, null);
 });
 
-test('Présages : La Vengeance vide la main, et la dernière carte donne la manche', () => {
-  const { engine, s, play, choose } = presagesTable([[21, 1], [13, 3, 6], [10, 7, 5], [8, 9, 16]]);
-  play('a', 21);
-  play('b', 13);
-  play('c', 10);
-  play('d', 8);
+test('Présages : La Chance épargne La Peur, et le gagnant de la manche ouvre la suivante', () => {
+  const { engine, s, play, choose } = presagesTable([[13, 14, 1], [9, 3, 6], [7, 4, 5], [27, 8, 16]]);
+  play('a', 13);
+  play('b', 9);
+  play('c', 7);
+  play('d', 27);
+  assert.throws(() => choose('a', undefined, 14), RuleError);
   choose('a', undefined, 1);
   engine.onDeadline();
   assert.equal(engine.viewFor('a').phase, 'ROUND_END');
   assert.deepEqual(s.seats.map((p: { wins: number }) => p.wins), [1, 0, 1, 0]);
+  engine.act('b', { type: 'NEXT_ROUND' });
+  assert.deepEqual(engine.waitingFor(), ['a']);
 });

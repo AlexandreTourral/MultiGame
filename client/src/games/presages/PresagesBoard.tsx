@@ -19,9 +19,9 @@ const PROMPTS: Record<PresagesStep, string> = {
   SHOW: 'Touche un joueur pour voir une carte, ou choisis d’abord une des tiennes à lui montrer.',
   SHOW_BACK: 'Choisis la carte que tu montres.',
   TRADE_WITH_PLAYED: 'Choisis une carte de ta main, puis touche la carte posée à prendre.',
-  SWAP_PLACES: 'Touche la carte à échanger avec Le Mensonge.',
+  SWAP_PLACES: 'Touche la carte à échanger avec La Jalousie.',
   TAKE_BACK: 'Touche le joueur qui doit reprendre sa carte.',
-  PASS_ON: 'Touche le joueur devant qui poser La Malice.',
+  PASS_ON: 'Touche le joueur devant qui poser Le Rêve, ou garde-le devant toi.',
   EXTRA_DISCARD: 'Choisis une carte de ta main à défausser aussi.',
 };
 
@@ -118,6 +118,11 @@ export function PresagesBoard({ table, view, act }: BoardProps<PresagesView, Pre
         {confirm && (
           <button type="button" className="btn btn--primary" disabled={!allowed} onClick={submit}>
             {confirm}
+          </button>
+        )}
+        {pending?.step === 'PASS_ON' && (
+          <button type="button" className="btn btn--primary" onClick={() => send({ type: 'CHOOSE' })}>
+            Le garder
           </button>
         )}
         {pending?.step === 'LAW' && (

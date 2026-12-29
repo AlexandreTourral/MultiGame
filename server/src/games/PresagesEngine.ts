@@ -30,6 +30,8 @@ const BOT_DELAY_MS = 1700;
 const BOT_SAMPLES = 14;
 
 const values = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
+/** La Peur ne se défausse pas, même grâce à une autre carte. */
+const discardable = (hand: number[]) => hand.filter((v) => presagesCard(v).effect.kind !== 'STAYS');
 const quoted = (value: number) => `${presagesCard(value).name} (${value})`;
 
 export class PresagesEngine extends TableEngine {
@@ -43,6 +45,8 @@ export class PresagesEngine extends TableEngine {
   private forced: { ownerId: string; banned: number | null } | null = null;
   /** Celui à qui il faut rendre ou montrer une carte. */
   private askerId: string | null = null;
+  /** Carte promise dans un échange, gardée secrète jusqu'à la réponse. */
+  private gift: number | null = null;
   private law: PresagesView['law'] = null;
   private trickWinnerId: string | null = null;
   private nextLeaderId = '';
@@ -109,7 +113,7 @@ export class PresagesEngine extends TableEngine {
 
   private ask(byId: string, step: PresagesStep, targetIds: string[] = []) {
     const { hand } = this.seat(byId);
-    const cards = step === 'PLAY' || step === 'FORCED' ? this.legal(hand) : hand;
+    const cards = step === 'PLAY' || step === 'FORCED' ? this.legal(hand) : step === 'EXTRA_DISCARD' ? discardable(hand) : hand;
     this.pending = { byId, step, targetIds, cards: step === 'LAW' ? [] : [...cards] };
   }
 
@@ -169,7 +173,7 @@ export class PresagesEngine extends TableEngine {
         case 'SHOW':
           return others.filter((s) => hasCards || s.hand.length > 0).map((s) => s.id);
         case 'TRADE_WITH_PLAYED':
-          return hasCards ? owners : [];
+          return hasCards ? owners.filter((id) => id !== byId) : [];
         case 'SWAP_PLACES':
           return owners;
         case 'TAKE_BACK':
@@ -196,6 +200,7 @@ export class PresagesEngine extends TableEngine {
       const given = card();
       if (step === 'SHOW_BACK') return this.reveal(byId, asker.id, given);
       this.move(me, asker, given);
+      this.move(asker, me, this.gift!);
       this.say(`${this.name(asker.id)} et ${who} échangent une carte.`);
       return this.advance();
     }
@@ -205,17 +210,19 @@ export class PresagesEngine extends TableEngine {
       this.say(`${who} défausse aussi ${quoted(lost)}.`);
       return this.showTrick();
     }
+    if (step === 'PASS_ON' && targetId === undefined) {
+      this.say(`${who} garde ${quoted(this.holder(byId)!.value)} devant soi.`);
+      return this.advance();
+    }
     if (!targetId || !pending.targetIds.includes(targetId)) return refuse('Choisis un joueur.');
     const target = this.seat(targetId);
     const them = this.name(targetId);
     switch (step) {
       case 'TRADE_HANDS': {
-        const given = card();
+        this.gift = card();
         this.askerId = byId;
-        // Il choisit ce qu'il rend avant de recevoir, sinon il pourrait rendre la même carte
         this.ask(targetId, 'GIVE_BACK');
-        this.move(me, target, given);
-        this.say(`${who} donne une carte à ${them}, qui doit en rendre une.`);
+        this.say(`${who} échange une carte avec ${them}.`);
         return;
       }
       case 'SHOW': {
@@ -230,8 +237,10 @@ export class PresagesEngine extends TableEngine {
         const slot = this.holder(targetId)!;
         me.hand = [...me.hand.filter((v) => v !== given), slot.value];
         this.say(`${who} prend ${quoted(slot.value)} et met ${quoted(given)} à la place.`);
+        this.liftLaw(slot.value);
         slot.value = given;
-        return this.advance();
+        // La carte est jouée devant l'autre joueur : c'est lui qui résout son effet immédiat
+        return this.applyInstant(targetId, given);
       }
       case 'SWAP_PLACES': {
         const slot = this.holder(targetId)!;
@@ -244,6 +253,7 @@ export class PresagesEngine extends TableEngine {
         const slot = this.holder(targetId)!;
         this.played = this.played.filter((p) => p !== slot);
         target.hand.push(slot.value);
+        this.liftLaw(slot.value);
         this.forced = { ownerId: targetId, banned: slot.value };
         this.ask(targetId, 'FORCED');
         return this.say(`${them} reprend ${quoted(slot.value)} et doit jouer autre chose.`);
@@ -252,9 +262,14 @@ export class PresagesEngine extends TableEngine {
         this.holder(byId)!.ownerId = targetId;
         this.forced = { ownerId: byId, banned: null };
         this.ask(targetId, 'FORCED');
-        return this.say(`La Malice passe devant ${them}, qui doit jouer une carte devant ${who}.`);
+        return this.say(`Le Rêve passe devant ${them}, qui doit jouer une carte devant ${who}.`);
       }
     }
+  }
+
+  /** La Loi ne s'applique plus dès qu'elle quitte la table. */
+  private liftLaw(value: number) {
+    if (presagesCard(value).effect.kind === 'LAW') this.law = null;
   }
 
   private move(from: Seat, to: Seat, value: number) {
@@ -287,7 +302,7 @@ export class PresagesEngine extends TableEngine {
     this.nextLeaderId = destiny ? this.seatAfter(destiny.ownerId) : this.trickWinnerId;
     this.say(`${this.name(this.trickWinnerId)} remporte le tour avec ${quoted(winner)}.`);
     const extra = this.played.find((p) => p.fate === 'DISCARDED' && presagesCard(p.value).effect.kind === 'EXTRA_DISCARD');
-    if (extra && this.seat(extra.ownerId).hand.length > 0) return this.ask(extra.ownerId, 'EXTRA_DISCARD');
+    if (extra && discardable(this.seat(extra.ownerId).hand).length > 0) return this.ask(extra.ownerId, 'EXTRA_DISCARD');
     this.showTrick();
   }
 
@@ -311,6 +326,7 @@ export class PresagesEngine extends TableEngine {
     const team = this.seats.filter((s) => s.team === best.team);
     for (const seat of team) seat.wins++;
     this.phase = 'ROUND_END';
+    this.leaderId = best.id;
     this.say(
       best.hand.length === 0
         ? `${this.name(best.id)} n’a plus de carte : manche gagnée !`

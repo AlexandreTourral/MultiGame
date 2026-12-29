@@ -18,7 +18,7 @@ export function PresagesRules() {
         <h2 className="title title--section">Un tour</h2>
         <p>Chacun joue la carte qu’il veut, à tour de rôle. Les effets immédiats s’appliquent aussitôt, les autres quand tout le monde a joué, tous en même temps.</p>
         <p>La carte la plus forte remporte le tour et part à la défausse, avec celles que les effets désignent. Les autres reviennent dans la main de leur joueur.</p>
-        <p>Le gagnant du tour commence le suivant.</p>
+        <p>Le gagnant du tour commence le suivant. Si plusieurs joueurs finissent avec une seule carte, la plus forte l’emporte.</p>
       </section>
       <section>
         <h2 className="title title--section">Les cartes</h2>
