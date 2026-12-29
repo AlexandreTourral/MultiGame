@@ -2,6 +2,9 @@ import { Link } from 'react-router-dom';
 import { GAMES } from '../games/registry';
 import '../styles/landing.css';
 
+/** Au-delà, le titre est affiché plus petit pour tenir sur l'affiche. */
+const LONG_TITLE = 14;
+
 export function LandingPage() {
   return (
     <div className="landing-screen">
@@ -16,7 +19,9 @@ export function LandingPage() {
             <Link key={game.id} to={game.path} className="game-card game-card--available">
               {game.Cover && <game.Cover />}
               <div className="game-card__header">
-                <h2 className="game-card__title">{game.title}</h2>
+                <h2 className={game.title.length > LONG_TITLE ? 'game-card__title game-card__title--long' : 'game-card__title'}>
+                  {game.title}
+                </h2>
                 {game.tags && (
                   <div className="game-card__tags">
                     {game.tags.map((tag) => (

@@ -1,3 +1,21 @@
+# MultiGame
+
+Bibliothèque de jeux en ligne : **District Noir** (2 joueurs) et six jeux de table avec salon commun, **Skyjo**, **Level 8**, **Les Aventuriers du Rail**, **Momo**, **Flip 7** et **Uno**.
+
+## Jeux de table
+
+| Où | Quoi |
+|----|------|
+| `server/src/tables/` | Salons, reconnexion, places tenues par l'ordinateur (espace Socket.io `/tables`) |
+| `server/src/games/` | Règles de chaque jeu, une classe qui étend `TableEngine` |
+| `shared/src/types/games/` | Vue et actions de chaque jeu |
+| `client/src/table/` | Accueil, salon et cadre de partie communs |
+| `client/src/games/<jeu>/` | Plateau, cartes, règles et affiche du jeu |
+
+Pour ajouter un jeu : son moteur dans `TableManager`, son titre dans `shared/src/tableGames.ts`, sa page dans `client/src/games/tableRoutes.tsx` et son affiche dans `registry.ts`.
+
+Les tests des règles se lancent avec `npm test --workspace=server`. Le dictionnaire de Momo (`server/data/mots-fr.txt.gz`) vient de `an-array-of-french-words`, sous licence MIT. La carte d'Europe du jeu de trains s'appuie sur les côtes de Natural Earth (domaine public). Les cartes des jeux de table sont des SVG originaux, produits par les scripts de `client/scripts/cards` (par exemple `node client/scripts/cards/uno.mjs`).
+
 # District Noir Online
 
 Réplique en ligne du jeu de société **District Noir**, jouable en temps réel à 2 joueurs dans le navigateur.

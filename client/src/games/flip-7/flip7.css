@@ -1,0 +1,35 @@
+.tg--flip-7 { --felt: #0f4a4c; --felt-deep: #072a2e; }
+
+.flip7-card { font-family: var(--font-title); animation: flip7-in 0.45s var(--ease-out); }
+.flip7-card b { position: absolute; inset: 0; display: grid; place-items: center; margin: auto; color: #33172a; font-size: 47cqw; font-weight: 400; line-height: 1; }
+.flip7-card--modifier b { font-size: 42cqw; }
+.flip7-card i { position: absolute; inset: auto 9cqw 11cqw; color: #fff6dd; font-size: 17cqw; font-style: normal; line-height: 1; text-align: center; text-shadow: 0 1px 3px rgb(0 0 0 / 0.7); }
+.flip7-card--bust { box-shadow: 0 0 0 3px #ff5a4d; }
+.flip7-card--bust::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top right, transparent 47%, #ff3b30 47% 53%, transparent 53%); }
+/* En petit, le chiffre passe avant la rosace */
+@container (max-width: 48px) {
+  .flip7-card b { width: 84cqw; height: 84cqw; border-radius: 50%; background: #fff5dc; font-size: 66cqw; }
+  .flip7-card--modifier b { font-size: 50cqw; }
+  .flip7-card i { display: none; }
+}
+
+@keyframes flip7-in { from { transform: rotateY(90deg) scale(1.15); } }
+
+.flip7-players { flex: 1; flex-direction: column; justify-content: safe center; gap: 8px; min-height: 0; overflow-y: auto; }
+.flip7-players .tg-players__item { flex: none; width: 100%; max-width: 640px; margin-inline: auto; }
+.flip7-players .tg-player { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 4px 10px; padding: 8px 10px; }
+.flip7-players .tg-players__item:last-child .tg-player { padding-block: 12px; }
+
+.flip7-status { padding: 2px 8px; border-radius: 4px; background: rgb(255 255 255 / 0.12); font-size: 13px; font-weight: 600; }
+.flip7-status--bust { background: #d8433b; }
+.flip7-status--flip7 { background: var(--lamp); color: var(--ink); }
+.flip7-status--stayed, .flip7-status--frozen { background: #2f8fc4; }
+
+.flip7-row { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px; }
+.flip7-row > .tg-card { width: clamp(26px, calc((100% - 24px) / 7), 9dvh); }
+.flip7-row__extras { display: flex; gap: 4px; width: 100%; }
+.flip7-row__extras .tg-card { width: 32px; }
+.flip7-players .tg-players__item:not(:last-child) .flip7-row > .tg-card { width: clamp(24px, 5dvh, 44px); }
+.flip7-players .tg-players__item:not(:last-child) .flip7-row__extras { width: auto; margin-left: auto; }
+.flip7-players .tg-players__item:not(:last-child) .flip7-row__extras .tg-card { width: 28px; }
+.flip7-actions .btn { flex: 1; }
