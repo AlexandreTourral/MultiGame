@@ -46,6 +46,9 @@
 .gameover__actions .btn--primary { flex: 1.4; }
 .gameover__actions .gameover__cards-button { flex: 1 0 100%; min-height: 44px; }
 
+/* Au-dessus des boutons, pour rester visible sur petit écran */
+.gameover__notice { order: -1; flex: 1 0 100%; color: var(--text-soft); font-size: 16px; text-align: center; }
+
 /* Cartes récoltées par chaque joueur */
 .collected { display: flex; flex-direction: column; gap: 20px; min-height: 0; overflow-y: auto; }
 .collected__heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
@@ -108,9 +111,8 @@
 }
 
 @media (max-height: 480px) {
-  .gameover__actions { flex-wrap: nowrap; }
   .gameover__actions .btn { min-height: 44px; padding-inline: 8px; font-size: 15px; }
-  .gameover__actions .gameover__cards-button { flex: 1.4; }
+  .gameover__actions .gameover__cards-button { flex: 1.4 1 0; }
   .final-total { font-size: 15px; }
   .final-total strong { font-size: 40px; }
   .gameover--ville { gap: 12px; padding-block: 12px; }

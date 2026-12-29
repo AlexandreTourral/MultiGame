@@ -1,6 +1,8 @@
 import type { Card, SoutienType } from './card';
 
 export type PlayerId = string;
+/** Face du jeton CAMP. Chaque joueur en a une, le lancer désigne celui qui commence. */
+export type Camp = 'BLANC' | 'NOIR';
 export type GamePhase = 'WAITING' | 'PLAYING' | 'GAME_OVER';
 
 export interface SoutienScore {
@@ -21,6 +23,7 @@ export interface FinalScore {
 export interface PlayerState {
   id: PlayerId;
   name: string;
+  camp: Camp;
   hand: Card[];
   collected: Card[];
   hasTakenThisRound: boolean;
@@ -30,9 +33,15 @@ export interface PlayerState {
 }
 
 export interface GameState {
+  /** Change à chaque partie, revanche comprise. */
+  gameId: string;
   roomId: string;
   phase: GamePhase;
   players: [PlayerState, PlayerState] | [];
+  /** Face sur laquelle le jeton est tombé au début de la partie. */
+  tossResult: Camp;
+  /** Joueur qui a commencé la manche en cours. */
+  roundStarterId: PlayerId;
   currentPlayerId: PlayerId | null;
   line: Card[];
   deck: Card[];
@@ -47,6 +56,7 @@ export interface GameState {
 export interface PublicPlayerState {
   id: PlayerId;
   name: string;
+  camp: Camp;
   handCount: number;
   collected: Card[];
   hasTakenThisRound: boolean;
@@ -56,9 +66,14 @@ export interface PublicPlayerState {
 }
 
 export interface PublicGameState {
+  gameId: string;
   roomId: string;
   phase: GamePhase;
   players: [PublicPlayerState, PublicPlayerState] | [];
+  /** Face sur laquelle le jeton est tombé au début de la partie. */
+  tossResult: Camp;
+  /** Joueur qui a commencé la manche en cours. */
+  roundStarterId: PlayerId;
   currentPlayerId: PlayerId | null;
   line: Card[];
   deckCount: number;

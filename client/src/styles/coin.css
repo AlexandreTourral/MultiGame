@@ -1,0 +1,107 @@
+/* Jeton CAMP */
+.camp-token { display: block; width: 100%; height: 100%; }
+.camp-token__rim { fill: var(--camp-rim); }
+.camp-token__field, .camp-token__cut { fill: var(--camp-field); }
+.camp-token__ring { fill: none; stroke: var(--camp-figure); stroke-width: 1; opacity: 0.5; }
+.camp-token__figure { fill: var(--camp-figure); }
+.camp-token--blanc { --camp-rim: var(--paper); --camp-field: #28334a; --camp-figure: var(--paper); }
+.camp-token--noir { --camp-rim: #a87a17; --camp-field: var(--lamp); --camp-figure: var(--ink); }
+
+.rules__camps { display: flex; gap: 14px; }
+.rules__camps .camp-token { width: 76px; height: 76px; }
+.rules__dot { display: inline-block; }
+
+/* Lancer en début de partie */
+.toss {
+  --coin: min(52vw, 27dvh, 240px);
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  overflow: hidden;
+  padding: max(28px, env(safe-area-inset-top)) 16px max(28px, env(safe-area-inset-bottom));
+}
+
+.toss__headline { font-size: 20px; text-align: center; color: var(--text-soft); }
+.toss__headline .title { margin-bottom: 6px; color: var(--paper); font-size: min(76px, 13dvh); }
+.toss--landed .toss__headline { animation: headline-in 0.4s var(--ease-out); }
+.toss--landed .toss__headline .title { color: var(--lamp); }
+
+.toss__stage { position: relative; display: flex; flex: 1; align-items: flex-end; justify-content: center; width: 100%; min-height: 0; padding-bottom: 7dvh; perspective: 1100px; }
+.toss__flight, .toss__coin { width: var(--coin); height: var(--coin); transform-style: preserve-3d; }
+.toss__edge, .toss__face { position: absolute; inset: 0; border-radius: 50%; }
+.toss__edge { background: #a87a17; }
+.toss__face { transform: translateZ(5px); backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.toss__face--back { transform: rotateY(180deg) translateZ(5px); }
+
+.toss__shadow {
+  position: absolute;
+  bottom: 4dvh;
+  width: var(--coin);
+  height: calc(var(--coin) * 0.1);
+  border-radius: 50%;
+  background: var(--ink);
+  animation: coin-shadow 3.2s linear both;
+}
+
+/* Blanc : le jeton retombe à plat et rebondit */
+.toss--blanc .toss__flight { animation: coin-flight-white 3.2s linear both; }
+.toss--blanc .toss__coin { animation: coin-white 3.2s linear both; }
+/* Noir : il retombe sur la tranche, tourne sur lui-même puis s'arrête */
+.toss--noir .toss__flight { animation: coin-flight-black 3.2s linear both; }
+.toss--noir .toss__coin { animation: coin-black 3.2s linear both; }
+
+@keyframes coin-flight-white {
+  0%, 10% { transform: translateY(0); animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); }
+  35% { transform: translateY(-34dvh); animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.3); }
+  60% { transform: translateY(0); animation-timing-function: ease-out; }
+  70% { transform: translateY(-9dvh); animation-timing-function: ease-in; }
+  80% { transform: translateY(0); animation-timing-function: ease-out; }
+  86% { transform: translateY(-2.5dvh); animation-timing-function: ease-in; }
+  92%, 100% { transform: translateY(0); }
+}
+
+@keyframes coin-white {
+  0%, 10% { transform: rotateX(0) rotateZ(0); }
+  60% { transform: rotateX(1440deg) rotateZ(0); }
+  80% { transform: rotateX(1800deg) rotateZ(0); animation-timing-function: ease-out; }
+  86% { transform: rotateX(1814deg) rotateZ(-8deg); animation-timing-function: ease-in-out; }
+  92% { transform: rotateX(1794deg) rotateZ(4deg); }
+  100% { transform: rotateX(1800deg) rotateZ(0); }
+}
+
+@keyframes coin-flight-black {
+  0%, 10% { transform: translateY(0); animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); }
+  32% { transform: translateY(-34dvh); animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.3); }
+  52% { transform: translateY(0); animation-timing-function: ease-out; }
+  57% { transform: translateY(-3dvh); animation-timing-function: ease-in; }
+  62%, 100% { transform: translateY(0); }
+}
+
+@keyframes coin-black {
+  0%, 10% { transform: rotateX(0) rotateY(0); }
+  52% { transform: rotateX(1440deg) rotateY(90deg); animation-timing-function: cubic-bezier(0.2, 0.55, 0.35, 1); }
+  100% { transform: rotateX(1440deg) rotateY(1260deg); }
+}
+
+@keyframes coin-shadow {
+  0%, 10%, 60%, 100% { transform: none; opacity: 0.8; }
+  35% { transform: scale(0.45); opacity: 0.3; }
+}
+
+.toss__players { display: flex; gap: 12px; width: 100%; max-width: 480px; list-style: none; }
+.toss__player { display: flex; flex: 1 1 0; align-items: center; gap: 12px; min-width: 0; font-size: 16px; color: var(--text-soft); transition: opacity 0.4s; }
+.toss__player .camp-token { flex: none; width: 56px; height: 56px; }
+.toss__player span { min-width: 0; }
+.toss__player strong { display: block; overflow: hidden; color: var(--paper); font-size: 18px; text-overflow: ellipsis; white-space: nowrap; }
+.toss__player--out { opacity: 0.4; }
+
+@media (max-height: 480px) {
+  .toss { padding-block: 12px; gap: 4px; }
+  .toss__headline { font-size: 16px; }
+  .toss__headline .title { margin-bottom: 0; font-size: 44px; }
+  .toss__player .camp-token { width: 40px; height: 40px; }
+}

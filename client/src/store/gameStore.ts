@@ -13,6 +13,8 @@ interface GameStore {
   winnerId: string | null;
   instantWin: boolean;
   opponentDisconnected: boolean;
+  /** Pourquoi la partie finie ne peut pas être rejouée avec le même adversaire. */
+  rematchBlocked: string | null;
 
   setPlayerName: (name: string) => void;
   setRoom: (roomId: string, playerId: string) => void;
@@ -21,6 +23,7 @@ interface GameStore {
   setError: (message: string | null) => void;
   setGameOver: (winnerId: string | null, state: PublicGameState) => void;
   setOpponentDisconnected: (val: boolean) => void;
+  blockRematch: (reason: string) => void;
   /** Retour accueil si la session partie est définitivement perdue ; conserve le pseudonyme. */
   recoverFromDroppedSession: (detail: string | null) => void;
   reset: () => void;
@@ -53,6 +56,7 @@ export const useGameStore = create<GameStore>((set) => ({
   winnerId: null,
   instantWin: false,
   opponentDisconnected: false,
+  rematchBlocked: null,
 
   setPlayerName: (name) => set({ playerName: name }),
   setRoom: (roomId, playerId) =>
@@ -67,6 +71,7 @@ export const useGameStore = create<GameStore>((set) => ({
             gameState: null,
             errorMessage: null,
             opponentDisconnected: false,
+            rematchBlocked: null,
           },
     ),
   setGameState: (state) => set({ gameState: state, lobbyPhase: 'PLAYING' }),
@@ -74,6 +79,7 @@ export const useGameStore = create<GameStore>((set) => ({
   setError: (message) => set({ errorMessage: message }),
   setGameOver: (winnerId, state) => set({ winnerId, gameState: state, lobbyPhase: 'GAME_OVER', instantWin: state.instantWin }),
   setOpponentDisconnected: (val) => set({ opponentDisconnected: val }),
+  blockRematch: (reason) => set({ rematchBlocked: reason }),
   recoverFromDroppedSession: (detail) =>
     set({
       lobbyPhase: 'HOME',
@@ -83,6 +89,7 @@ export const useGameStore = create<GameStore>((set) => ({
       winnerId: null,
       instantWin: false,
       opponentDisconnected: false,
+      rematchBlocked: null,
       errorMessage:
         detail ??
         'La liaison avec la partie a été perdue. Tu peux recréer une partie depuis l’accueil.',
@@ -97,12 +104,13 @@ export const useGameStore = create<GameStore>((set) => ({
       winnerId: null,
       instantWin: false,
       opponentDisconnected: false,
+      rematchBlocked: null,
     }),
 }));
 
 useGameStore.subscribe(({ lobbyPhase, roomId, playerId, playerName }) => {
   try {
-    if (roomId && playerId && (lobbyPhase === 'WAITING' || lobbyPhase === 'PLAYING')) {
+    if (roomId && playerId && lobbyPhase !== 'HOME') {
       sessionStorage.setItem(SESSION_KEY, JSON.stringify({ roomId, playerId, playerName }));
     } else {
       sessionStorage.removeItem(SESSION_KEY);

@@ -38,8 +38,7 @@
 .pips { display: flex; align-items: center; gap: 4px; }
 .pip { width: 9px; height: 14px; border: 1.5px solid var(--text-muted); border-radius: 2px; transition: background 0.3s; }
 .pip--on { background: var(--paper); }
-.pip--take { width: 15px; height: 15px; margin-left: 4px; border-color: var(--lamp); border-radius: 50%; }
-.pip--take.pip--on { background: var(--lamp); }
+.starter-dot { flex: none; width: 20px; height: 20px; border-radius: 50%; background: var(--lamp); color: var(--ink); font-size: 14px; font-weight: 700; line-height: 20px; text-align: center; }
 
 .table__opponent { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .table__opponent-hand { flex: none; width: 124px; height: 42px; }
