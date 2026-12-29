@@ -10,6 +10,7 @@ import { useCountUp } from '../hooks/useCountUp';
 import { GameCard } from './GameCard';
 import { LampScene } from './LampScene';
 import { ScoreTable } from './ScoreTable';
+import { CollectedCardsSheet } from './modals/CollectedCardsSheet';
 
 /** Le temps de voir la dernière action sur la table avant le résultat. */
 const REVEAL_DELAY_MS = 1400;
@@ -18,6 +19,7 @@ const ROW_STEP_MS = 350;
 export function GameOver() {
   const { gameState, playerId, winnerId, instantWin } = useGameStore();
   const [revealed, setRevealed] = useState(false);
+  const [cardsOpen, setCardsOpen] = useState(false);
 
   useEffect(() => {
     const timer = setTimeout(() => setRevealed(true), REVEAL_DELAY_MS);
@@ -33,6 +35,9 @@ export function GameOver() {
   const title = { win: 'Victoire', lose: 'Défaite', tie: 'Égalité' }[outcome];
   const buttons = (
     <div className="gameover__actions">
+      <button type="button" className="btn btn--secondary gameover__cards-button" onClick={() => setCardsOpen(true)}>
+        Voir les cartes de chacun
+      </button>
       <button type="button" className="btn btn--primary" onClick={leaveRoom}>
         Rejouer
       </button>
@@ -41,6 +46,7 @@ export function GameOver() {
       </Link>
     </div>
   );
+  const cardsSheet = cardsOpen && <CollectedCardsSheet players={[me, opponent]} onClose={() => setCardsOpen(false)} />;
 
   if (instantWin) {
     return (
@@ -58,6 +64,7 @@ export function GameOver() {
           ))}
         </div>
         {buttons}
+        {cardsSheet}
       </div>
     );
   }
@@ -79,6 +86,7 @@ export function GameOver() {
         <ScoreTable mine={me.collected} theirs={opponent.collected} myName={me.name} theirName={opponent.name} animated />
         {buttons}
       </div>
+      {cardsSheet}
     </div>
   );
 }

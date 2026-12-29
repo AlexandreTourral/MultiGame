@@ -269,6 +269,7 @@
   animation: sheet-in 0.35s var(--ease-out);
 }
 
+.sheet--wide { max-width: 960px; }
 .sheet .btn { flex: none; }
 .sheet__text { font-size: 17px; line-height: 1.45; }
 

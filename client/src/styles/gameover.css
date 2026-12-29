@@ -15,8 +15,8 @@
 
 .gameover__intro { grid-area: 1 / 1; z-index: 1; width: 62%; padding: max(24px, env(safe-area-inset-top)) 0 0 20px; font-size: 17px; line-height: 1.35; }
 .gameover__intro .title { margin-bottom: 8px; font-size: min(92px, 23vw); }
-.gameover--win .title { color: var(--lamp); }
-.gameover--lose .title { color: var(--danger-light); }
+.gameover--win .gameover__intro .title { color: var(--lamp); }
+.gameover--lose .gameover__intro .title { color: var(--danger-light); }
 
 .gameover__scene { position: relative; grid-area: 1 / 1; overflow: hidden; }
 .gameover__scene .lamp { position: absolute; right: -8px; bottom: 0; height: min(100%, 260px); }
@@ -41,14 +41,22 @@
 .final-total strong { font-family: var(--font-title); font-size: 80px; font-weight: 400; line-height: 0.95; }
 .final-total--winner strong { color: var(--lamp); }
 
-.gameover__actions { display: flex; gap: 10px; }
+.gameover__actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .gameover__actions .btn { flex: 1; }
 .gameover__actions .btn--primary { flex: 1.4; }
+.gameover__actions .gameover__cards-button { flex: 1 0 100%; min-height: 44px; }
+
+/* Cartes récoltées par chaque joueur */
+.collected { display: flex; flex-direction: column; gap: 20px; min-height: 0; overflow-y: auto; }
+.collected__heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.collected__name { overflow: hidden; font-size: 20px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.collected__count { flex: none; color: var(--text-soft); font-size: 16px; font-weight: 500; }
+.collected__cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(60px, 1fr)); gap: 6px; list-style: none; }
 
 /* Victoire par les 3 Ville */
 .gameover--ville { display: flex; flex-direction: column; justify-content: space-evenly; gap: 24px; padding: 24px 16px; }
 .gameover--ville .gameover__intro { width: 100%; max-width: 720px; margin-inline: auto; padding: 0; font-size: 20px; }
-.gameover--ville .title { font-size: min(180px, 33vw); }
+.gameover--ville .gameover__intro .title { font-size: min(180px, 33vw); }
 .gameover--ville .gameover__actions { width: 100%; max-width: 480px; margin-inline: auto; }
 
 .panorama { position: relative; display: flex; gap: 4px; width: 100%; max-width: min(720px, 78dvh); margin-inline: auto; }
@@ -85,7 +93,7 @@
 @media (min-width: 700px) {
   .gameover:not(.gameover--ville) { grid-template: minmax(0, 1fr) / minmax(0, 1fr) min(500px, 48vw); }
   .gameover:not(.gameover--ville) .gameover__intro { padding: min(48px, 6dvh) 0 0 min(56px, 5vw); font-size: 20px; }
-  .gameover:not(.gameover--ville) .title { font-size: min(180px, 14vw); }
+  .gameover:not(.gameover--ville) .gameover__intro .title { font-size: min(180px, 14vw); }
   .gameover:not(.gameover--ville) .gameover__scene .lamp { right: 6%; height: 80%; }
   .gameover:not(.gameover--ville) .gameover__panel { justify-content: center; padding: 12px min(56px, 4vw) 12px 0; border-top: 0; }
 }
@@ -94,12 +102,19 @@
   .final-total strong { font-size: 120px; }
 }
 
+@media (min-width: 700px) {
+  .collected { flex-direction: row; gap: 32px; }
+  .collected__player { flex: 1 1 0; min-width: 0; }
+}
+
 @media (max-height: 480px) {
-  .gameover__actions .btn { min-height: 44px; }
+  .gameover__actions { flex-wrap: nowrap; }
+  .gameover__actions .btn { min-height: 44px; padding-inline: 8px; font-size: 15px; }
+  .gameover__actions .gameover__cards-button { flex: 1.4; }
   .final-total { font-size: 15px; }
   .final-total strong { font-size: 40px; }
   .gameover--ville { gap: 12px; padding-block: 12px; }
   .gameover--ville .gameover__intro { font-size: 16px; }
-  .gameover--ville .title { margin-bottom: 0; font-size: 60px; }
+  .gameover--ville .gameover__intro .title { margin-bottom: 0; font-size: 60px; }
   .panorama { max-width: 56dvh; }
 }

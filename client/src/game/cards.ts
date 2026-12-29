@@ -58,6 +58,18 @@ export function cardFace(card: Card): CardFace {
   }
 }
 
+/** Rang d'une famille à l'affichage, dans le même ordre que le tableau des points. */
+function familyRank(card: Card): number {
+  if (card.type === 'SOUTIEN') return SOUTIEN_ORDER.indexOf(card.soutienType!);
+  return SOUTIEN_ORDER.length + ['ALLIANCE', 'TRAHISON', 'VILLE'].indexOf(card.type);
+}
+
+/** Cartes regroupées par famille, puis par force ou par numéro de Ville. */
+export function sortCards(cards: Card[]): Card[] {
+  const strength = (card: Card) => Math.abs(card.pointValue ?? card.variant ?? 0);
+  return [...cards].sort((a, b) => familyRank(a) - familyRank(b) || strength(a) - strength(b));
+}
+
 /** Nom lu à l'écran, ex. « Trahison −2 ». */
 export function cardName(card: Card): string {
   const { label, value } = cardFace(card);
