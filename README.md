@@ -1,6 +1,6 @@
 # MultiGame
 
-Bibliothèque de jeux en ligne : **District Noir** (2 joueurs) et six jeux de table avec salon commun, **Skyjo**, **Level 8**, **Les Aventuriers du Rail**, **Momo**, **Flip 7** et **Uno**.
+Bibliothèque de jeux en ligne : **District Noir** (2 joueurs) et huit jeux de table avec salon commun, **Skyjo**, **Level 8**, **Les Aventuriers du Rail**, **Momo**, **Flip 7**, **Uno**, **Trio** et **Présages**.
 
 ## Jeux de table
 
@@ -14,7 +14,7 @@ Bibliothèque de jeux en ligne : **District Noir** (2 joueurs) et six jeux de ta
 
 Pour ajouter un jeu : son moteur dans `TableManager`, son titre dans `shared/src/tableGames.ts`, sa page dans `client/src/games/tableRoutes.tsx` et son affiche dans `registry.ts`.
 
-Les tests des règles se lancent avec `npm test --workspace=server`. Le dictionnaire de Momo (`server/data/mots-fr.txt.gz`) vient de `an-array-of-french-words`, sous licence MIT. La carte d'Europe du jeu de trains s'appuie sur les côtes de Natural Earth (domaine public). Les cartes des jeux de table sont des SVG originaux, produits par les scripts de `client/scripts/cards` (par exemple `node client/scripts/cards/uno.mjs`).
+Les tests des règles se lancent avec `npm test --workspace=server`. Le dictionnaire de Momo (`server/data/mots-fr.txt.gz`) vient de `an-array-of-french-words`, sous licence MIT. La carte d'Europe du jeu de trains s'appuie sur les côtes de Natural Earth (domaine public). Les cartes des jeux de table sont des SVG originaux, produits par les scripts de `client/scripts/cards` (par exemple `node client/scripts/cards/uno.mjs`). Les 35 cartes de Présages sont dans `shared/src/presagesCards.ts` : leurs effets viennent de l'aide de jeu, mais une partie des numéros, noms et couleurs reste à vérifier sur la boîte.
 
 # District Noir Online
 

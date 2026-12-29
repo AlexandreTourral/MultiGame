@@ -61,7 +61,7 @@ export function TableLobby({ table, Settings, errorMessage }: TableLobbyProps) {
         {Settings && <Settings options={table.options} onChange={isHost ? (options) => setTableOptions(table.gameId, options) : undefined} />}
         {isHost ? (
           <button type="button" className="btn btn--primary" onClick={startTable} disabled={missing > 0}>
-            {missing > 0 ? 'En attente d’un autre joueur' : `Commencer à ${table.seats.length}`}
+            {missing > 1 ? `Il manque ${missing} joueurs` : missing > 0 ? 'En attente d’un autre joueur' : `Commencer à ${table.seats.length}`}
           </button>
         ) : (
           <p className="lobby__notice">{host?.name} va lancer la partie.</p>

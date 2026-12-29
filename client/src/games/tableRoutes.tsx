@@ -15,4 +15,6 @@ export const TABLE_ROUTES = [
   { path: '/momo', Page: page(() => import('./momo')) },
   { path: '/flip-7', Page: page(() => import('./flip-7')) },
   { path: '/uno', Page: page(() => import('./uno')) },
+  { path: '/trio', Page: page(() => import('./trio')) },
+  { path: '/presages', Page: page(() => import('./presages')) },
 ];

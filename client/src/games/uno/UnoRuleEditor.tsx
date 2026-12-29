@@ -12,12 +12,12 @@ export function UnoRuleEditor({ rules, onChange }: UnoRuleEditorProps) {
         {UNO_CHOICES.map(({ key, label, options }) => (
           <div key={key} className="uno-editor__choice" role="group" aria-label={label}>
             <span>{label}</span>
-            <div className="uno-choices">
+            <div className="tg-choices">
               {options.map((option) => (
                 <button
                   key={option.value}
                   type="button"
-                  className="uno-choice"
+                  className="tg-choice"
                   aria-pressed={rules[key] === option.value}
                   onClick={() => onChange({ ...rules, [key]: option.value })}
                 >
@@ -32,7 +32,7 @@ export function UnoRuleEditor({ rules, onChange }: UnoRuleEditorProps) {
         <fieldset key={group.title}>
           <legend className="title title--section">{group.title}</legend>
           {group.rules.map(({ key, label, help }) => (
-            <label key={key} className="uno-toggle">
+            <label key={key} className="tg-toggle">
               <span>
                 <b>{label}</b>
                 {help}

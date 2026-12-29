@@ -55,12 +55,8 @@
 .uno-colors__choice { background: var(--solid); min-height: 84px; border: 0; border-radius: 12px; color: #fff; font-family: var(--font-title); font-size: 30px; }
 
 /* Réglages des règles */
-.uno-settings { display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 14px; background: var(--panel); }
 .uno-settings__preset { color: var(--lamp-light); font-weight: 700; }
 .uno-settings__done { position: sticky; bottom: 0; box-shadow: 0 -10px 20px var(--panel), 0 30px 0 var(--panel); }
-.uno-choices { display: flex; flex-wrap: wrap; gap: 6px; }
-.uno-choice { flex: 1 0 auto; min-width: 48px; min-height: 44px; padding: 0 12px; border: 2px solid var(--line-strong); border-radius: 10px; background: none; font-size: 16px; font-weight: 700; }
-.uno-choice[aria-pressed='true'] { border-color: var(--lamp); background: var(--lamp); color: var(--ink); }
 .uno-summary { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; font-size: 14px; }
 .uno-summary li { padding: 4px 10px; border-radius: 6px; background: rgb(255 255 255 / 0.08); }
 .uno-summary .uno-summary__on { background: #1f6b3d; font-weight: 600; }
@@ -69,13 +65,6 @@
 .uno-editor fieldset { min-width: 0; border: 0; }
 .uno-editor legend { margin-bottom: 6px; }
 .uno-editor__choice { display: grid; gap: 8px; padding: 10px 0; font-size: 17px; font-weight: 700; }
-.uno-toggle { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 0; border-top: 1px solid var(--line); cursor: pointer; }
-.uno-toggle span { font-size: 15px; line-height: 1.35; color: var(--text-soft); }
-.uno-toggle b { display: block; color: var(--paper); font-size: 17px; }
-.uno-toggle input { position: relative; flex: none; width: 54px; height: 32px; appearance: none; border-radius: 16px; background: var(--line-strong); cursor: pointer; transition: background 0.2s; }
-.uno-toggle input::before { content: ''; position: absolute; top: 4px; left: 4px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: transform 0.2s; }
-.uno-toggle input:checked { background: #3bb765; }
-.uno-toggle input:checked::before { transform: translateX(22px); }
 
 @media (min-width: 700px) {
   .uno-editor { grid-template-columns: 1fr 1fr; gap: 26px 40px; }

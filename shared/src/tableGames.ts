@@ -8,6 +8,8 @@ export const TABLE_GAMES: Record<TableGameId, { title: string; minPlayers: numbe
   momo: { title: 'Momo', minPlayers: 2, maxPlayers: 6 },
   'flip-7': { title: 'Flip 7', minPlayers: 2, maxPlayers: 6 },
   uno: { title: 'Uno', minPlayers: 2, maxPlayers: 6 },
+  trio: { title: 'Trio', minPlayers: 3, maxPlayers: 6 },
+  presages: { title: 'Présages', minPlayers: 4, maxPlayers: 6 },
 };
 
 export const SKYJO_COLUMNS = 4;

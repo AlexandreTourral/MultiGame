@@ -118,6 +118,19 @@
 .tg-seat--add { justify-content: center; border: 2px dashed var(--line-strong); background: none; color: var(--text-soft); }
 .lobby__scene .cover { border: 0; }
 
+/* Réglages d'un jeu, dans le salon */
+.tg-settings { display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 14px; background: var(--panel); }
+.tg-choices { display: flex; flex-wrap: wrap; gap: 6px; }
+.tg-choice { flex: 1 0 auto; min-width: 48px; min-height: 44px; padding: 0 12px; border: 2px solid var(--line-strong); border-radius: 10px; background: none; font-size: 16px; font-weight: 700; }
+.tg-choice[aria-pressed='true'] { border-color: var(--lamp); background: var(--lamp); color: var(--ink); }
+.tg-toggle { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 0; border-top: 1px solid var(--line); cursor: pointer; }
+.tg-toggle span { font-size: 15px; line-height: 1.35; color: var(--text-soft); }
+.tg-toggle b { display: block; color: var(--paper); font-size: 17px; }
+.tg-toggle input { position: relative; flex: none; width: 54px; height: 32px; appearance: none; border-radius: 16px; background: var(--line-strong); cursor: pointer; transition: background 0.2s; }
+.tg-toggle input::before { content: ''; position: absolute; top: 4px; left: 4px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: transform 0.2s; }
+.tg-toggle input:checked { background: #3bb765; }
+.tg-toggle input:checked::before { transform: translateX(22px); }
+
 .tg-rules { display: flex; flex-direction: column; gap: 26px; }
 .tg-rules p { font-size: 17px; line-height: 1.45; color: #d5d9e2; }
 .tg-rules section { display: flex; flex-direction: column; gap: 10px; }
