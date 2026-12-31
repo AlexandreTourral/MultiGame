@@ -47,7 +47,8 @@ npm run dev
 1. Joueur A ouvre http://localhost:5173, entre son nom, clique **Créer une partie**
 2. Un code à 6 caractères s'affiche
 3. Joueur B ouvre le même URL dans un autre onglet/navigateur, entre son nom, clique **Rejoindre** et entre le code
-4. La partie commence !
+4. Le jeton est lancé pour savoir qui commence, puis la partie démarre
+5. À la fin, **Rejouer** relance aussitôt une partie avec le même adversaire, sans nouveau code
 
 ### Deuxième joueur sur le téléphone / un autre PC (réseau local)
 
@@ -63,7 +64,7 @@ En **production** (front et API sur des domaines différents), définis `VITE_SE
 - 45 cartes mélangées, **3 retirées sans les regarder**
 - **5 cartes** distribuées à chaque joueuse
 - **2 cartes** placées face visible au centre (la ligne)
-- La joueuse qui reçoit le jeton CAMP commence
+- Le jeton CAMP est lancé : la face Blanc ou Noir désigne la joueuse qui commence
 
 ### Déroulement — 4 manches
 Chaque manche se joue en **6 actions par joueuse** (tour à tour) :

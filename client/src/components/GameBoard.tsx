@@ -11,6 +11,7 @@ import { useMediaQuery } from '../hooks/useMediaQuery';
 import { useSlots } from '../hooks/useSlots';
 import { useStagedGame } from '../hooks/useStagedGame';
 import { ActionBar } from './ActionBar';
+import { CoinToss } from './CoinToss';
 import { FlyingCards } from './FlyingCards';
 import { GameCard } from './GameCard';
 import { HarvestTally } from './HarvestTally';
@@ -24,12 +25,23 @@ import { HarvestSheet } from './modals/HarvestSheet';
 /** Ordinateur, ou téléphone tenu à l'horizontale. */
 const WIDE_TABLE = '(min-width: 1000px) and (min-height: 600px), (min-width: 640px) and (max-height: 480px)';
 
+const HAND_SIZE = 5;
 const NO_CARDS: ReadonlySet<string> = new Set();
 
 export function GameBoard() {
   const { gameState, playerId } = useGameStore();
   if (!gameState || !playerId || gameState.players.length === 0) return null;
-  return <Table latest={gameState} playerId={playerId} />;
+  return <Game key={gameState.gameId} latest={gameState} playerId={playerId} />;
+}
+
+/** Une partie : le lancer du jeton, puis la table. */
+function Game({ latest, playerId }: { latest: PublicGameState; playerId: string }) {
+  // Pas de nouveau lancer si on revient dans une partie déjà entamée
+  const [tossing, setTossing] = useState(
+    () => latest.round === 1 && latest.players.every((p) => p.handCount === HAND_SIZE && !p.hasTakenThisRound),
+  );
+  if (tossing) return <CoinToss state={latest} playerId={playerId} onDone={() => setTossing(false)} />;
+  return <Table latest={latest} playerId={playerId} />;
 }
 
 function Table({ latest, playerId }: { latest: PublicGameState; playerId: string }) {
@@ -86,7 +98,7 @@ function Table({ latest, playerId }: { latest: PublicGameState; playerId: string
   return (
     <div ref={boardRef} className={isWide ? 'table table--wide' : 'table'}>
       <header className="table__opponent">
-        <PlayerStatus name={opponent.name} handCount={opponent.handCount} hasTaken={opponent.hasTakenThisRound} side="opponent" />
+        <PlayerStatus name={opponent.name} handCount={opponent.handCount} hasTaken={opponent.hasTakenThisRound} startedRound={state.roundStarterId === opponent.id} side="opponent" />
         <div className="table__opponent-hand" data-slot="opponent" />
       </header>
 
@@ -137,7 +149,7 @@ function Table({ latest, playerId }: { latest: PublicGameState; playerId: string
       <FlyingCards cards={cards} canPlay={isMyTurn} onPick={pickCard} />
       <TakeEffect key={take.id} taken={take.cards} />
 
-      <PlayerStatus name={me.name} handCount={state.myHand.length} hasTaken={me.hasTakenThisRound} side="me" />
+      <PlayerStatus name={me.name} handCount={state.myHand.length} hasTaken={me.hasTakenThisRound} startedRound={state.roundStarterId === me.id} side="me" />
       <ActionBar
         takeable={takeable}
         canTake={isMyTurn && !me.hasTakenThisRound && takeable > 0}

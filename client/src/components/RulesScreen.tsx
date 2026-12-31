@@ -1,4 +1,5 @@
 import type { Card } from '@district-noir/shared';
+import { CampToken } from './CampToken';
 import { GameCard } from './GameCard';
 
 const LINE: Card[] = [
@@ -32,6 +33,19 @@ export function RulesScreen({ onBack }: { onBack: () => void }) {
       </button>
       <h1 className="title title--screen">Comment jouer</h1>
       <p>Deux joueurs, 4 manches. Récupère les meilleures cartes de la ligne sans ramasser les Trahisons.</p>
+
+      <section>
+        <h2 className="title title--section">Qui commence</h2>
+        <div className="rules__camps">
+          <CampToken camp="BLANC" />
+          <CampToken camp="NOIR" />
+        </div>
+        <p>Chaque joueur a une face du jeton, Blanc ou Noir. Le lancer désigne celui qui commence la partie.</p>
+        <p>
+          Ensuite, on commence une manche chacun son tour. La pastille jaune <span className="starter-dot rules__dot">1</span>{' '}
+          est à côté du joueur qui a commencé la manche.
+        </p>
+      </section>
 
       <section>
         <h2 className="title title--section">À ton tour, deux choix</h2>

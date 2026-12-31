@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import type { PublicPlayerState } from '@district-noir/shared';
 import { SOUTIEN_LABELS } from '@district-noir/shared';
 import { useGameStore } from '../store/gameStore';
-import { leaveRoom } from '../socket/useSocket';
+import { leaveRoom, requestRematch } from '../socket/useSocket';
 import { SOUTIEN_ORDER } from '../game/cards';
 import { summarizeHarvest } from '../game/score';
 import { useCountUp } from '../hooks/useCountUp';
@@ -17,7 +17,7 @@ const REVEAL_DELAY_MS = 1400;
 const ROW_STEP_MS = 350;
 
 export function GameOver() {
-  const { gameState, playerId, winnerId, instantWin } = useGameStore();
+  const { gameState, playerId, winnerId, instantWin, rematchBlocked, errorMessage } = useGameStore();
   const [revealed, setRevealed] = useState(false);
   const [cardsOpen, setCardsOpen] = useState(false);
 
@@ -38,12 +38,17 @@ export function GameOver() {
       <button type="button" className="btn btn--secondary gameover__cards-button" onClick={() => setCardsOpen(true)}>
         Voir les cartes de chacun
       </button>
-      <button type="button" className="btn btn--primary" onClick={leaveRoom}>
-        Rejouer
+      <button type="button" className="btn btn--primary" onClick={rematchBlocked ? leaveRoom : requestRematch}>
+        {rematchBlocked ? 'Nouvelle partie' : 'Rejouer'}
       </button>
       <Link className="btn btn--secondary" to="/" onClick={leaveRoom}>
         Bibliothèque
       </Link>
+      {(rematchBlocked ?? errorMessage) && (
+        <p className="gameover__notice" role="status">
+          {rematchBlocked ?? errorMessage}
+        </p>
+      )}
     </div>
   );
   const cardsSheet = cardsOpen && <CollectedCardsSheet players={[me, opponent]} onClose={() => setCardsOpen(false)} />;

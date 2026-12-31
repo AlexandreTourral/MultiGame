@@ -7,6 +7,8 @@ interface RoomPlayer {
   name: string;
   socketId: string;
   connected: boolean;
+  /** Parti pour de bon : la partie finie reste affichée chez l'autre, mais sans revanche possible. */
+  left: boolean;
 }
 
 interface Room {
@@ -29,7 +31,7 @@ export class RoomManager {
 
     this.rooms.set(roomId, {
       id: roomId,
-      players: [{ id: playerId, name: playerName, socketId, connected: true }],
+      players: [{ id: playerId, name: playerName, socketId, connected: true, left: false }],
       engine: null,
     });
 
@@ -48,13 +50,13 @@ export class RoomManager {
     if (room.players.length >= 2) return null;
 
     const playerId = uuidv4();
-    room.players.push({ id: playerId, name: playerName, socketId, connected: true });
+    room.players.push({ id: playerId, name: playerName, socketId, connected: true, left: false });
     this.socketToRoom.set(socketId, id);
 
     // Start game if 2 players
     if (room.players.length === 2) {
-      const [p1, p2] = room.players;
-      room.engine = new GameEngine(id, { id: p1.id, name: p1.name }, { id: p2.id, name: p2.name });
+      const [p1] = room.players;
+      room.engine = this.newEngine(room);
 
       return {
         playerId,
@@ -65,6 +67,20 @@ export class RoomManager {
     }
 
     return { playerId, started: false };
+  }
+
+  private newEngine(room: Room): GameEngine {
+    const [p1, p2] = room.players;
+    return new GameEngine(room.id, { id: p1.id, name: p1.name }, { id: p2.id, name: p2.name });
+  }
+
+  /** Nouvelle partie entre les deux mêmes joueurs. Sans effet si la partie n'est pas finie ou si l'un d'eux est parti. */
+  rematch(socketId: string): string | null {
+    const roomId = this.socketToRoom.get(socketId);
+    const room = roomId ? this.rooms.get(roomId) : undefined;
+    if (!room?.engine?.isGameOver() || room.players.some((p) => p.left)) return null;
+    room.engine = this.newEngine(room);
+    return room.id;
   }
 
   applyAction(
@@ -148,6 +164,9 @@ export class RoomManager {
     const result = this.disconnectSocket(socketId);
     if (!result) return null;
     const { roomId, otherSocketId } = result;
+
+    const player = this.rooms.get(roomId)?.players.find((p) => p.socketId === socketId);
+    if (player) player.left = true;
 
     const ongoing = this.isOngoingGame(roomId);
     if (!this.isGameOver(roomId) || this.isRoomAbandoned(roomId)) this.deleteRoom(roomId);
