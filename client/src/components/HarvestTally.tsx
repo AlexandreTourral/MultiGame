@@ -25,7 +25,7 @@ export function HarvestTally({ mine, theirs, onOpen }: HarvestTallyProps) {
       theirs: signed(b.alliance.points + b.trahison.points),
       leader: null,
     },
-    { id: 'VILLE', label: 'Ville', mine: `${a.ville}/3`, theirs: `${b.ville}/3`, leader: null },
+    { id: 'VILLE', label: 'Quartiers', mine: `${a.ville}/3`, theirs: `${b.ville}/3`, leader: null },
   ];
 
   return (

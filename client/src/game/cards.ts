@@ -54,7 +54,7 @@ export function cardFace(card: Card): CardFace {
     case 'TRAHISON':
       return { family: 'trahison', label: 'Trahison', value: signed(points), art: TRAHISON_ART[-points] ?? trahison1 };
     case 'VILLE':
-      return { family: 'ville', label: `Ville ${card.variant ?? 1} sur 3`, value: '', art: ville };
+      return { family: 'ville', label: `Quartier ${card.variant ?? 1} sur 3`, value: '', art: ville };
   }
 }
 
@@ -64,7 +64,7 @@ function familyRank(card: Card): number {
   return SOUTIEN_ORDER.length + ['ALLIANCE', 'TRAHISON', 'VILLE'].indexOf(card.type);
 }
 
-/** Cartes regroupées par famille, puis par force ou par numéro de Ville. */
+/** Cartes regroupées par famille, puis par force ou par numéro de Quartier. */
 export function sortCards(cards: Card[]): Card[] {
   const strength = (card: Card) => Math.abs(card.pointValue ?? card.variant ?? 0);
   return [...cards].sort((a, b) => familyRank(a) - familyRank(b) || strength(a) - strength(b));

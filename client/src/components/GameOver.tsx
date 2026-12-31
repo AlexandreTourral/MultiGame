@@ -7,7 +7,7 @@ import { leaveRoom, requestRematch } from '../socket/useSocket';
 import { SOUTIEN_ORDER } from '../game/cards';
 import { summarizeHarvest } from '../game/score';
 import { useCountUp } from '../hooks/useCountUp';
-import { GameCard } from './GameCard';
+import { CityVictory } from './CityVictory';
 import { LampScene } from './LampScene';
 import { ScoreTable } from './ScoreTable';
 import { CollectedCardsSheet } from './modals/CollectedCardsSheet';
@@ -55,20 +55,8 @@ export function GameOver() {
 
   if (instantWin) {
     return (
-      <div className={`gameover gameover--${outcome} gameover--ville`}>
-        <div className="gameover__intro">
-          <h1 className="title">{title}</h1>
-          <p>
-            {outcome === 'win' ? 'Tu as réuni les 3 Ville.' : `${opponent.name} a réuni les 3 Ville.`} La partie s’arrête là,
-            sans compter les points.
-          </p>
-        </div>
-        <div className="panorama">
-          {([1, 2, 3] as const).map((variant) => (
-            <GameCard key={variant} card={{ id: `ville-${variant}`, type: 'VILLE', variant }} />
-          ))}
-        </div>
-        {buttons}
+      <div className="gameover">
+        <CityVictory winnerName={outcome === 'win' ? null : opponent.name}>{buttons}</CityVictory>
         {cardsSheet}
       </div>
     );

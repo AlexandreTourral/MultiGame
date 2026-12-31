@@ -165,12 +165,12 @@ export class GameEngine {
     const villeCount = player.collected.filter((c) => c.type === 'VILLE').length;
     this.state.lastAction = `${player.name} prend ${count} carte${count > 1 ? 's' : ''} de la ligne`;
 
-    // Instant win if player collects all VILLE cards
+    // Instant win if player collects all VILLE cards (« Quartier » à l'écran)
     if (villeCount >= VILLE_WIN_COUNT) {
       this.state.phase = 'GAME_OVER';
       this.state.winner = playerId;
       this.state.instantWin = true;
-      this.state.lastAction = `${player.name} réunit les 3 cartes VILLE — Victoire immédiate !`;
+      this.state.lastAction = `${player.name} réunit les 3 quartiers, la ville lui appartient !`;
       return { success: true };
     }
 
