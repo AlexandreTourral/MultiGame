@@ -14,12 +14,12 @@ export function UnoSettings({ options, onChange }: SettingsProps) {
   const change = onChange as ((rules: UnoRules) => void) | undefined;
 
   return (
-    <section className="uno-settings">
+    <section className="tg-settings">
       <h2 className="title title--section">Règles{preset ? '' : ' sur mesure'}</h2>
       {change ? (
-        <div className="uno-choices" role="group" aria-label="Préréglages">
+        <div className="tg-choices" role="group" aria-label="Préréglages">
           {UNO_PRESETS.map((p) => (
-            <button key={p.id} type="button" className="uno-choice" aria-pressed={p === preset} onClick={() => change(p.rules)}>
+            <button key={p.id} type="button" className="tg-choice" aria-pressed={p === preset} onClick={() => change(p.rules)}>
               {p.label}
             </button>
           ))}

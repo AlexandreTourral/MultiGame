@@ -7,6 +7,8 @@ import { Level8Cover } from './level-8/Level8Cover';
 import { MomoCover } from './momo/MomoCover';
 import { RailCover } from './rail/RailCover';
 import { SkyjoCover } from './skyjo/SkyjoCover';
+import { PresagesCover } from './presages/PresagesCover';
+import { TrioCover } from './trio/TrioCover';
 import { UnoCover } from './uno/UnoCover';
 
 export type GameEntry = {
@@ -50,4 +52,6 @@ export const GAMES: GameEntry[] = [
   tableGame('momo', 'Trouve un mot plus vite que les autres.', 'mots', MomoCover),
   tableGame('flip-7', 'Encore une carte, ou tu t’arrêtes ?', 'cartes', Flip7Cover),
   tableGame('uno', 'Vide ta main, et n’oublie pas de l’annoncer.', 'cartes', UnoCover),
+  tableGame('trio', 'Retrouve trois cartes identiques chez les autres.', 'mémoire', TrioCover),
+  tableGame('presages', 'Défausse tes arcanes, en équipe.', 'équipes', PresagesCover),
 ];

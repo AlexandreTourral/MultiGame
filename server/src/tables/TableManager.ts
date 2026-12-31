@@ -2,11 +2,14 @@ import { randomBytes, randomUUID } from 'crypto';
 import type { TableGameId, TablePhase, TableState } from '../../../shared/src/types/table';
 import { TABLE_GAMES } from '../../../shared/src/tableGames';
 import { readUnoRules } from '../../../shared/src/unoRules';
+import { readTrioRules } from '../../../shared/src/trioRules';
 import { Flip7Engine } from '../games/Flip7Engine';
 import { SkyjoEngine } from '../games/SkyjoEngine';
+import { TrioEngine } from '../games/TrioEngine';
 import { UnoEngine } from '../games/UnoEngine';
 import { Level8Engine } from '../games/level8/Level8Engine';
 import { MomoEngine } from '../games/momo/MomoEngine';
+import { PresagesEngine } from '../games/PresagesEngine';
 import { RailEngine } from '../games/rail/RailEngine';
 import { EnginePlayer, RuleError, TableEngine } from './TableEngine';
 
@@ -17,10 +20,12 @@ const ENGINES: Record<TableGameId, new (players: EnginePlayer[], options?: unkno
   'level-8': Level8Engine,
   momo: MomoEngine,
   'aventuriers-du-rail': RailEngine,
+  trio: TrioEngine,
+  presages: PresagesEngine,
 };
 
 /** Nettoie les réglages choisis par l'hôte, pour les jeux qui en ont. */
-const READ_OPTIONS: Partial<Record<TableGameId, (raw: unknown) => unknown>> = { uno: readUnoRules };
+const READ_OPTIONS: Partial<Record<TableGameId, (raw: unknown) => unknown>> = { uno: readUnoRules, trio: readTrioRules };
 
 const BOT_NAMES = ['Ada', 'Basile', 'Colette', 'Désiré', 'Edmée', 'Félix'];
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';

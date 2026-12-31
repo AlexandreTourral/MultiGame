@@ -1,0 +1,44 @@
+.tg--trio { --felt: #1b665b; --felt-deep: #0a2f2b; }
+
+.trio-card { font-family: var(--font-title); animation: trio-flip 0.35s var(--ease-out); }
+.trio-card b { position: absolute; inset: 0; display: grid; place-items: center; color: #2a1420; font-size: 50cqw; font-weight: 400; line-height: 1; }
+.trio-card i { position: absolute; bottom: 7cqw; left: 8cqw; display: grid; place-items: center; width: 27cqw; height: 27cqw; border-radius: 50%; background: #2a1420; color: #fff; font-size: 21cqw; font-style: normal; line-height: 1; }
+.trio-card i + i { right: 8cqw; left: auto; }
+.trio-card--marked { transform: translateY(-6px); box-shadow: 0 0 0 3px var(--lamp), 0 6px 14px rgb(0 0 0 / 0.4); }
+@keyframes trio-flip { from { transform: rotateY(90deg); } }
+/* En petit, le numéro passe avant les fruits */
+@container (max-width: 40px) {
+  .trio-card b { inset: 10cqw; border-radius: 30cqw; background: #fffaf0; font-size: 80cqw; }
+  .trio-card i { display: none; }
+}
+
+.tg-players.trio-players { flex-wrap: wrap; width: 100%; max-width: 900px; margin-inline: auto; }
+.tg-players.trio-players .tg-players__item { flex: 1 1 30%; max-width: none; }
+.tg-players.trio-players--4 .tg-players__item { flex-basis: 40%; }
+.tg-players.trio-players .tg-player { position: relative; align-items: stretch; gap: 5px; }
+.tg-players.trio-players .tg-player__name { min-height: 26px; padding-right: 44px; }
+.trio-won { display: flex; gap: 3px; }
+.trio-won .tg-card { width: 19px; }
+.tg-players.trio-players .trio-won { position: absolute; top: 6px; right: 6px; }
+.trio-mate { position: absolute; top: 10px; right: 6px; color: var(--lamp-light); font-size: 13px; font-weight: 600; }
+.trio-hand { display: flex; justify-content: center; min-height: 42px; padding-right: 12px; }
+.trio-hand .tg-card { flex: 0 1 30px; min-width: 0; margin-right: -12px; overflow: visible; aspect-ratio: auto; height: 42px; width: 30px; }
+.trio-asks { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.trio-asks button { min-height: 40px; border: 2px solid var(--lamp); border-radius: 8px; background: none; padding: 0; font-size: 14px; font-weight: 700; }
+.trio-asks button:disabled { border-color: rgb(255 255 255 / 0.14); color: rgb(255 255 255 / 0.45); cursor: default; }
+.trio-asks button:active:not(:disabled) { background: var(--lamp); color: var(--ink); }
+
+.trio-center { display: flex; flex: 1 1 auto; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
+.trio-search { display: flex; gap: 10px; }
+.trio-search .tg-card { width: clamp(40px, 7.2dvh, 92px); }
+.trio-middle { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; --card: clamp(40px, 6.5dvh, 66px); max-width: calc(5 * var(--card) + 24px); }
+.trio-middle .tg-card { width: var(--card); }
+.trio-middle button.tg-card { box-shadow: 0 0 0 2px var(--lamp-light); }
+
+.trio-mine { display: flex; flex: none; align-items: center; justify-content: center; gap: 8px; min-height: 27px; font-size: 14px; color: #dfe4ee; }
+.trio-actions .btn { flex: 1; padding-inline: 8px; }
+
+@media (min-width: 700px) {
+  .tg-players.trio-players .tg-players__item { flex-basis: 0; }
+  .trio-hand .tg-card { flex-basis: 40px; width: 40px; height: 56px; }
+}

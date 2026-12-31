@@ -1,5 +1,5 @@
 /** Jeux joués sur une « table » : salon commun de 2 à 6 joueurs, avec des places tenues par l'ordinateur. */
-export type TableGameId = 'skyjo' | 'level-8' | 'aventuriers-du-rail' | 'momo' | 'flip-7' | 'uno';
+export type TableGameId = 'skyjo' | 'level-8' | 'aventuriers-du-rail' | 'momo' | 'flip-7' | 'uno' | 'trio' | 'presages';
 
 export type TablePhase = 'LOBBY' | 'PLAYING' | 'OVER';
 

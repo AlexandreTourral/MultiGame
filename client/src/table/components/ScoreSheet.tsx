@@ -14,15 +14,19 @@ type ScoreSheetProps = {
   /** Joueurs du premier au dernier. */
   rows: ScoreRow[];
   onNextRound?: () => void;
+  /** Les gagnants forment une équipe. */
+  teams?: boolean;
 };
 
-function winnerTitle(table: TableState, winnerIds: string[]): string {
+function winnerTitle(table: TableState, winnerIds: string[], teams: boolean): string {
+  if (teams && winnerIds.includes(table.myId)) return 'Ton équipe a gagné !';
+  if (teams) return `${winnerIds.map((id) => seatName(table, id)).join(' et ')} ont gagné`;
   if (winnerIds.length > 1) return 'Égalité !';
   return winnerIds[0] === table.myId ? 'Tu as gagné !' : `${seatName(table, winnerIds[0])} a gagné`;
 }
 
 /** Scores de fin de manche ou de partie. On peut les replier pour regarder la table. */
-export function ScoreSheet({ table, view, title, rows, onNextRound }: ScoreSheetProps) {
+export function ScoreSheet({ table, view, title, rows, onNextRound, teams = false }: ScoreSheetProps) {
   const [folded, setFolded] = useState(false);
   const over = table.phase === 'OVER';
 
@@ -35,7 +39,7 @@ export function ScoreSheet({ table, view, title, rows, onNextRound }: ScoreSheet
   }
   return (
     <div className="tg-scores">
-      <Sheet title={over ? winnerTitle(table, view.winnerIds) : title}>
+      <Sheet title={over ? winnerTitle(table, view.winnerIds, teams) : title}>
         <p className="tg-scores__event">{view.notice.text}</p>
         <ol className="tg-scores__rows">
           {rows.map((row) => (

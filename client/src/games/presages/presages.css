@@ -1,0 +1,64 @@
+.tg--presages { --felt: #3a1f63; --felt-deep: #140826; }
+
+.presages-card { color: #fff4d8; font-family: var(--font-title); }
+.presages-card b { position: absolute; top: 5cqw; left: 6cqw; min-width: 33cqw; padding: 2cqw 4cqw; border: 1.2cqw solid #e8b650; border-radius: 7cqw; background: #1a1020; font-size: 32cqw; font-weight: 400; line-height: 1; text-align: center; }
+.presages-card i { position: absolute; inset: auto 8cqw 9.5cqw; font-size: 17cqw; font-style: normal; line-height: 1.15; text-align: center; white-space: nowrap; }
+.presages-card .presages-timing { position: absolute; top: 9cqw; right: 9cqw; width: 17cqw; color: #ffe08a; filter: drop-shadow(0 1px 2px #000); }
+.presages-card--selected { transform: translateY(-10px); box-shadow: 0 0 0 3px var(--lamp), 0 8px 18px rgb(0 0 0 / 0.5); }
+.presages-timing { flex: none; width: 15px; height: auto; }
+
+/* Une case par joueur, avec la carte posée devant lui */
+.tg-players.presages-players { display: grid; flex: 1 1 auto; grid-template-columns: repeat(3, minmax(0, 1fr)); align-content: center; width: 100%; max-width: 1000px; margin-inline: auto; }
+.tg-players.presages-players--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.tg-players.presages-players .tg-players__item { max-width: none; }
+.tg-players.presages-players .tg-player { gap: 4px; padding-block: 4px 6px; }
+.tg-players.presages-players .tg-card { width: clamp(58px, 10.6dvh, 118px); }
+.tg-players.presages-players--4 .tg-card { width: clamp(62px, 10dvh + 3px, 150px); }
+.presages-seat { display: flex; align-items: center; gap: 6px; }
+.presages-count { display: grid; place-items: center; width: 17px; height: 23px; border: 1.5px solid #e8b650; border-radius: 3px; background: #25124d; font-size: 14px; font-weight: 700; line-height: 1; }
+.presages-team { display: flex; gap: 6px; padding: 1px 8px; border-radius: 4px; color: #1a1020; font-size: 13px; font-weight: 700; line-height: 1.4; }
+.presages-team--0 { background: #ffd36b; }
+.presages-team--1 { background: #bfd4ff; }
+.presages-team--2 { background: #ffb3c9; }
+
+.presages-slot { position: relative; animation: presages-drop 0.35s var(--ease-out); }
+.presages-slot em { position: absolute; bottom: 24%; left: 50%; padding: 2px 9px; border-radius: 4px; background: #1a1020; color: #fff; font-size: 14px; font-style: normal; font-weight: 700; translate: -50% 0; }
+.presages-slot--discarded .tg-card { filter: grayscale(0.75) brightness(0.6); }
+.presages-slot--discarded em { background: #c4252f; }
+.presages-slot--won .tg-card { filter: none; box-shadow: 0 0 0 3px var(--lamp), 0 0 26px var(--lamp); }
+.presages-slot--won em { background: var(--lamp); color: var(--ink); }
+@keyframes presages-drop { from { transform: translateY(40px) scale(1.15); opacity: 0; } }
+
+.presages-notes { display: flex; flex: none; flex-wrap: wrap; justify-content: center; gap: 6px; font-size: 14px; }
+.presages-notes > * { padding: 6px 12px; border: 0; border-radius: 6px; background: #1a1020; color: var(--lamp-light); }
+
+.tg--presages .tg-fan { --card: clamp(60px, 11dvh, 104px); padding-top: 10px; }
+.presages-footer { display: flex; flex: none; align-items: center; gap: 12px; width: 100%; max-width: 760px; min-height: 64px; margin-inline: auto; }
+.presages-hint { flex: 1; font-size: 15px; line-height: 1.3; }
+.presages-footer > .btn { flex: 1; min-height: 48px; padding-inline: 12px; }
+.presages-law { display: flex; flex: 1.4; gap: 6px; }
+.presages-law .btn { flex: 1; min-height: 48px; padding-inline: 6px; }
+.presages-info { font-size: 15px; line-height: 1.3; }
+.presages-info strong { display: block; font-size: 17px; }
+.presages-info span { display: flex; align-items: center; gap: 5px; color: var(--text-soft); font-size: 13px; }
+
+/* Carte en grand, avec son effet au dos */
+.presages-flip { width: min(250px, 34dvh); margin-inline: auto; perspective: 1100px; }
+.presages-flip__inner { position: relative; transform-style: preserve-3d; transition: transform 0.65s var(--ease-out); }
+.presages-flip__side { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.presages-flip__side--back { position: absolute; inset: 0; transform: rotateY(180deg); }
+.presages-flip--turned .presages-flip__inner { transform: rotateY(180deg); animation: presages-turn 0.75s 0.2s var(--ease-out) backwards; }
+@keyframes presages-turn { from { transform: rotateY(0); } }
+
+.presages-effect { color: #fff4d8; text-align: center; }
+.presages-effect strong { position: absolute; inset: 14cqw 14cqw auto; font-family: var(--font-title); font-size: 17cqw; font-weight: 400; line-height: 1; }
+.presages-effect span { position: absolute; inset: 36cqw 8cqw auto; display: flex; align-items: center; justify-content: center; gap: 2cqw; color: #ffe08a; font-size: 7.5cqw; font-weight: 600; }
+.presages-effect .presages-timing { width: 7cqw; }
+.presages-effect em { position: absolute; inset: 55cqw 10cqw 18cqw; display: grid; place-items: center; font-size: 8.8cqw; font-style: normal; font-weight: 600; line-height: 1.3; }
+.tg-rules .presages-rule .tg-card { width: 74px; }
+.tg-rules .presages-rule .presages-info { font-size: 16px; line-height: 1.35; }
+
+@media (min-width: 700px) {
+  .tg-players.presages-players { grid-template-columns: none; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; }
+  .tg-players.presages-players .tg-card { width: min(13vw, 24dvh, 170px); }
+}
