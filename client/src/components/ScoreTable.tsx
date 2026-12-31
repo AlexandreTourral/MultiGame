@@ -10,8 +10,8 @@ type ScoreTableProps = {
   theirName: string;
   /** Sur grand écran, les cartes prises volent vers les cases du tableau. */
   asHarvestTarget?: boolean;
-  /** Fait tomber les lignes une à une (fin de partie). */
-  animated?: boolean;
+  /** Fait tomber les lignes une à une, à cet intervalle (fin de partie). */
+  rowStepMs?: number;
 };
 
 type Cell = { count?: string; value: string; tone: 'gain' | 'loss' | 'none' };
@@ -25,7 +25,7 @@ function pointsCell(points: number, count?: number): Cell {
   };
 }
 
-export function ScoreTable({ mine, theirs, myName, theirName, asHarvestTarget, animated }: ScoreTableProps) {
+export function ScoreTable({ mine, theirs, myName, theirName, asHarvestTarget, rowStepMs }: ScoreTableProps) {
   const a = summarizeHarvest(mine, theirs);
   const b = summarizeHarvest(theirs, mine);
 
@@ -65,7 +65,7 @@ export function ScoreTable({ mine, theirs, myName, theirName, asHarvestTarget, a
   );
 
   return (
-    <table className={animated ? 'score-table score-table--animated' : 'score-table'}>
+    <table className={rowStepMs ? 'score-table score-table--animated' : 'score-table'}>
       <thead>
         <tr>
           <th scope="col">Majorités</th>
@@ -75,7 +75,7 @@ export function ScoreTable({ mine, theirs, myName, theirName, asHarvestTarget, a
       </thead>
       <tbody>
         {rows.map((row, i) => (
-          <tr key={row.id} style={animated ? { animationDelay: `${i * 0.35}s` } : undefined}>
+          <tr key={row.id} style={rowStepMs ? { animationDelay: `${i * rowStepMs}ms` } : undefined}>
             <th scope="row">
               <span className={`swatch swatch--${row.id.toLowerCase()}`} />
               {row.label}

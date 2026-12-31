@@ -1,20 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import type { PublicPlayerState } from '@district-noir/shared';
-import { SOUTIEN_LABELS } from '@district-noir/shared';
 import { useGameStore } from '../store/gameStore';
 import { leaveRoom, requestRematch } from '../socket/useSocket';
-import { SOUTIEN_ORDER } from '../game/cards';
-import { summarizeHarvest } from '../game/score';
-import { useCountUp } from '../hooks/useCountUp';
 import { CityVictory } from './CityVictory';
-import { LampScene } from './LampScene';
-import { ScoreTable } from './ScoreTable';
+import { PointsResult } from './PointsResult';
 import { CollectedCardsSheet } from './modals/CollectedCardsSheet';
 
 /** Le temps de voir la dernière action sur la table avant le résultat. */
 const REVEAL_DELAY_MS = 1400;
-const ROW_STEP_MS = 350;
 
 export function GameOver() {
   const { gameState, playerId, winnerId, instantWin, rematchBlocked, errorMessage } = useGameStore();
@@ -31,8 +24,6 @@ export function GameOver() {
   if (!revealed || !me || !opponent) return null;
 
   const outcome = winnerId === null ? 'tie' : winnerId === playerId ? 'win' : 'lose';
-
-  const title = { win: 'Victoire', lose: 'Défaite', tie: 'Égalité' }[outcome];
   const buttons = (
     <div className="gameover__actions">
       <button type="button" className="btn btn--secondary gameover__cards-button" onClick={() => setCardsOpen(true)}>
@@ -63,49 +54,11 @@ export function GameOver() {
   }
 
   return (
-    <div className={`gameover gameover--${outcome}`}>
-      <div className="gameover__intro">
-        <h1 className="title">{title}</h1>
-        <p>{explainResult(outcome, me, opponent)}</p>
-      </div>
-      <div className="gameover__scene">
-        <LampScene tone={{ win: 'gold', lose: 'red', tie: 'grey' }[outcome] as 'gold' | 'red' | 'grey'} figures={outcome === 'tie' ? 2 : 1} />
-      </div>
-      <div className="gameover__panel">
-        <div className="gameover__totals">
-          <FinalTotal player={me} rival={opponent} isWinner={outcome === 'win'} />
-          <FinalTotal player={opponent} rival={me} isWinner={outcome === 'lose'} />
-        </div>
-        <ScoreTable mine={me.collected} theirs={opponent.collected} myName={me.name} theirName={opponent.name} animated />
+    <>
+      <PointsResult me={me} opponent={opponent} outcome={outcome}>
         {buttons}
-      </div>
+      </PointsResult>
       {cardsSheet}
-    </div>
-  );
-}
-
-function explainResult(outcome: 'win' | 'lose' | 'tie', me: PublicPlayerState, opponent: PublicPlayerState): string {
-  if (outcome === 'tie') return 'Aucune majorité ne départage la partie.';
-  if (me.score === opponent.score) {
-    const mine = summarizeHarvest(me.collected, opponent.collected);
-    const theirs = summarizeHarvest(opponent.collected, me.collected);
-    const decisive = [...SOUTIEN_ORDER].reverse().find((t) => mine.soutiens[t].count !== theirs.soutiens[t].count);
-    if (decisive) return `Égalité aux points, la majorité de ${SOUTIEN_LABELS[decisive]}s départage.`;
-  }
-  return outcome === 'win' ? 'La ville est à toi.' : `La ville est à ${opponent.name}.`;
-}
-
-/** Le total grimpe au rythme des lignes du tableau et finit sur le score du serveur. */
-function FinalTotal({ player, rival, isWinner }: { player: PublicPlayerState; rival: PublicPlayerState; isWinner: boolean }) {
-  const { soutiens, serie, alliance, trahison } = summarizeHarvest(player.collected, rival.collected);
-  const gains = [...SOUTIEN_ORDER.map((t) => soutiens[t].points), serie, alliance.points, trahison.points];
-  const steps = gains.map((_, i) => gains.slice(0, i + 1).reduce((sum, g) => sum + g, 0));
-  const total = useCountUp([0, ...steps.slice(0, -1), player.score], ROW_STEP_MS);
-
-  return (
-    <div className={isWinner ? 'final-total final-total--winner' : 'final-total'}>
-      <span>{player.name}</span>
-      <strong aria-label={`${player.score} points`}>{total}</strong>
-    </div>
+    </>
   );
 }

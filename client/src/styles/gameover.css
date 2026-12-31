@@ -18,6 +18,16 @@
 .gameover--win .gameover__intro .title { color: var(--lamp); }
 .gameover--lose .gameover__intro .title { color: var(--danger-light); }
 
+/* Le verdict tombe d'un coup une fois les points comptés */
+.gameover--win .title, .gameover--lose .title, .gameover--tie .title { transform-origin: left center; animation: verdict-in 0.45s var(--ease-out) backwards; }
+.gameover--win .gameover__intro p, .gameover--lose .gameover__intro p, .gameover--tie .gameover__intro p { animation: gameover-in 0.4s 0.35s ease-out backwards; }
+.gameover--counting .gameover__actions { visibility: hidden; }
+.gameover:not(.gameover--counting) .gameover__actions { animation: gameover-in 0.4s ease-out; }
+
+@keyframes verdict-in {
+  from { transform: scale(1.7); opacity: 0; }
+}
+
 .gameover__scene { position: relative; grid-area: 1 / 1; overflow: hidden; }
 .gameover__scene .lamp { position: absolute; right: -8px; bottom: 0; height: min(100%, 260px); }
 
@@ -39,7 +49,11 @@
 .final-total span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .final-total:last-child { align-items: flex-end; }
 .final-total strong { font-family: var(--font-title); font-size: 80px; font-weight: 400; line-height: 0.95; }
-.final-total--winner strong { color: var(--lamp); }
+.final-total--winner strong { color: var(--lamp); animation: winner-pop 0.5s var(--ease-out); }
+
+@keyframes winner-pop {
+  40% { transform: scale(1.18); }
+}
 
 .gameover__actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .gameover__actions .btn { flex: 1; }
