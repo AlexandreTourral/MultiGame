@@ -4,7 +4,7 @@ import { useGameStore } from '../store/gameStore';
 import type { PlayerAction } from '@district-noir/shared';
 
 function shouldAbortSession(errorMessage: string, phase: 'HOME' | 'WAITING' | 'PLAYING' | 'GAME_OVER'): boolean {
-  if (phase !== 'PLAYING' && phase !== 'WAITING') return false;
+  if (phase === 'HOME') return false;
   const needles = [
     'Room introuvable',
     'identifiant invalide',
@@ -37,6 +37,7 @@ export function useSocketInit() {
     setError,
     setGameOver,
     setOpponentDisconnected,
+    blockRematch,
     recoverFromDroppedSession,
   } = useGameStore();
 
@@ -60,7 +61,7 @@ export function useSocketInit() {
     socket.on('connect', () => {
       actionPending = false;
       const { roomId, playerId, lobbyPhase } = useGameStore.getState();
-      if (roomId && playerId && (lobbyPhase === 'PLAYING' || lobbyPhase === 'WAITING')) {
+      if (roomId && playerId && lobbyPhase !== 'HOME') {
         socket.emit('reconnect_room', { roomId, playerId });
       }
     });
@@ -92,7 +93,9 @@ export function useSocketInit() {
       actionPending = false;
       const phase = useGameStore.getState().lobbyPhase;
       if (shouldAbortSession(message, phase)) {
-        recoverFromDroppedSession(message);
+        // Le résultat reste lisible, seule la revanche est perdue
+        if (phase === 'GAME_OVER') blockRematch('Cette partie n’est plus ouverte sur le serveur.');
+        else recoverFromDroppedSession(message);
         return;
       }
       showError(message);
@@ -107,7 +110,9 @@ export function useSocketInit() {
     });
 
     socket.on('opponent_left', () => {
-      recoverFromDroppedSession('Ton adversaire a quitté la partie.');
+      const message = 'Ton adversaire a quitté la partie.';
+      if (useGameStore.getState().lobbyPhase === 'GAME_OVER') blockRematch(message);
+      else recoverFromDroppedSession(message);
     });
 
     return () => {
@@ -124,7 +129,7 @@ export function useSocketInit() {
       socket.off('opponent_left');
       socket.disconnect();
     };
-  }, [setRoom, setGameState, setError, setGameOver, setOpponentDisconnected, recoverFromDroppedSession]);
+  }, [setRoom, setGameState, setError, setGameOver, setOpponentDisconnected, blockRematch, recoverFromDroppedSession]);
 }
 
 export function createRoom(playerName: string) {
@@ -149,6 +154,15 @@ export function leaveRoom() {
   if (socket.connected) socket.emit('leave_room');
   else socket.connect();
   useGameStore.getState().reset();
+}
+
+/** Relance une partie avec le même adversaire, sans repasser par le code. */
+export function requestRematch() {
+  if (!socket.connected) {
+    showError('Connexion perdue. Reconnexion en cours...');
+    return;
+  }
+  socket.emit('rematch');
 }
 
 export function sendAction(action: PlayerAction) {

@@ -8,6 +8,7 @@ import { GameOver } from '../../components/GameOver';
 import '../../styles/lobby.css';
 import '../../styles/table.css';
 import '../../styles/gameover.css';
+import '../../styles/coin.css';
 
 export default function DistrictNoirApp() {
   useSocketInit();

@@ -1,4 +1,6 @@
+import { randomInt, randomUUID } from 'node:crypto';
 import type {
+  Camp,
   GameState,
   PublicGameState,
   PublicPlayerState,
@@ -29,7 +31,8 @@ export class GameEngine {
   constructor(
     roomId: string,
     player1: { id: PlayerId; name: string },
-    player2: { id: PlayerId; name: string }
+    player2: { id: PlayerId; name: string },
+    tossResult: Camp = randomInt(2) === 0 ? 'BLANC' : 'NOIR'
   ) {
     const deck = buildDeck();
 
@@ -43,13 +46,17 @@ export class GameEngine {
     // Place 2 cards in line
     const line = deck.splice(0, INITIAL_LINE_CARDS);
 
+    const starterId = tossResult === 'BLANC' ? player1.id : player2.id;
+
     this.state = {
+      gameId: randomUUID(),
       roomId,
       phase: 'PLAYING',
       players: [
         {
           id: player1.id,
           name: player1.name,
+          camp: 'BLANC',
           hand: hand1,
           collected: [],
           hasTakenThisRound: false,
@@ -59,6 +66,7 @@ export class GameEngine {
         {
           id: player2.id,
           name: player2.name,
+          camp: 'NOIR',
           hand: hand2,
           collected: [],
           hasTakenThisRound: false,
@@ -66,7 +74,9 @@ export class GameEngine {
           score: 0,
         },
       ],
-      currentPlayerId: player1.id,
+      tossResult,
+      roundStarterId: starterId,
+      currentPlayerId: starterId,
       line,
       deck,
       removedCards,
@@ -84,6 +94,7 @@ export class GameEngine {
     const publicPlayers = players.map((p) => ({
       id: p.id,
       name: p.name,
+      camp: p.camp,
       handCount: p.hand.length,
       collected: p.collected,
       hasTakenThisRound: p.hasTakenThisRound,
@@ -214,8 +225,9 @@ export class GameEngine {
     p1.actionsRemainingThisRound = ACTIONS_PER_ROUND;
     p2.actionsRemainingThisRound = ACTIONS_PER_ROUND;
 
-    // Le jeton change de camp : le 1er joueur commence les manches impaires, le 2e les manches paires
-    this.state.currentPlayerId = this.state.round % 2 === 1 ? p1.id : p2.id;
+    // Le jeton change de camp : celui qui n'a pas commencé la manche précédente commence celle-ci
+    this.state.roundStarterId = this.state.roundStarterId === p1.id ? p2.id : p1.id;
+    this.state.currentPlayerId = this.state.roundStarterId;
 
     this.state.lastAction = `Manche ${this.state.round} — Nouvelle donne !`;
   }

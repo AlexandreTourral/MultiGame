@@ -17,6 +17,8 @@ function betweenRounds(next: PublicGameState, previousRound: number): PublicGame
     deckCount: next.deckCount + a.handCount + b.handCount,
     myHand: [],
     currentPlayerId: null,
+    // Le premier joueur alterne à chaque manche
+    roundStarterId: next.roundStarterId === a.id ? b.id : a.id,
     lastAction: null,
     players: [{ ...a, ...emptied }, { ...b, ...emptied }],
   };
