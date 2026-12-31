@@ -1,0 +1,168 @@
+/* Victoire par les 3 quartiers. `--w` est la largeur de la ville, dessinée sur 600 × 300 avec l'eau à partir de 236. */
+.city-victory {
+  --w: min(100cqw, 82cqh);
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container-type: size;
+}
+
+.city__shake, .city__sky { position: absolute; inset: 0; }
+.city__shake {
+  animation: city-shake 0.28s linear 1.75s, city-shake 0.36s linear 2.15s;
+}
+
+.city__sky {
+  background: radial-gradient(circle at 50% 50cqh, #4a4030, #252b3a 40cqh, transparent 75cqh);
+  animation: city-appear 1.4s ease-out 3s backwards;
+}
+
+.city, .city__cards {
+  position: absolute;
+  left: 50%;
+  top: calc(57cqh - var(--w) * 0.393);
+  width: var(--w);
+  height: calc(var(--w) / 2);
+  margin-left: calc(var(--w) / -2);
+}
+
+/* Les trois cartes */
+.city__cards { visibility: hidden; scale: 0.94; animation: city-cards-out 3s linear backwards; }
+.city__flight { position: absolute; left: 0; top: 0; width: 33.334%; animation: city-fly 0.7s var(--ease-out) 0.1s backwards; }
+.city__flight:nth-child(2) { left: 33.333%; animation-delay: 0.24s; }
+.city__flight:nth-child(3) { left: 66.666%; animation-delay: 0.38s; }
+.city__flight .card { --dx: 27%; --dy: -26cqh; --tilt: -13deg; overflow: visible; border-radius: 0; animation: city-slam 0.6s ease-in 1.15s backwards; }
+.city__flight:nth-child(2) .card { --dx: 0%; --dy: -3cqh; --tilt: 5deg; animation-duration: 0.5s; animation-delay: 0.85s; }
+.city__flight:nth-child(3) .card { --dx: -27%; --dy: 20cqh; --tilt: 12deg; animation-delay: 1.55s; }
+.city__flight .card__label { --spin: -24deg; animation: city-label-drop 0.7s cubic-bezier(0.5, 0, 0.9, 0.5) 2.4s forwards; }
+.city__flight:nth-child(2) .card__label { --spin: 10deg; animation-delay: 2.47s; }
+.city__flight:nth-child(3) .card__label { --spin: 28deg; animation-delay: 2.54s; }
+
+.city__spark { position: absolute; left: calc(33.333% - var(--w) * 0.16); top: -9%; width: 32%; height: 118%; opacity: 0; animation: city-spark 0.5s ease-out 1.73s; }
+.city__spark:last-child { left: calc(66.666% - var(--w) * 0.16); animation-delay: 2.13s; }
+.city__spark path { fill: none; stroke: var(--lamp); stroke-width: 3.5; stroke-linecap: round; }
+.city__spark path:first-child { stroke: var(--lamp-light); stroke-width: 5; }
+
+/* La ville, éteinte puis allumée */
+.city { animation: city-grow 1s var(--ease-out) 2.75s backwards; }
+.city__skyline { position: absolute; inset: 0; width: 100%; height: 100%; }
+.city__skyline--left { left: calc(-100% + 1px); transform: scaleX(-1); }
+.city__skyline--right { left: calc(100% - 1px); transform: scaleX(-1); }
+.city__water { position: absolute; left: calc(50% - 50cqw); top: 78%; width: 100cqw; height: 100cqh; background: #121722; }
+
+.city__moon {
+  position: absolute;
+  left: 39%;
+  top: 10%;
+  width: 22%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--lamp);
+  box-shadow: 0 0 0 calc(var(--w) * 0.043) rgb(242 182 50 / 0.1);
+  animation: city-moonrise 1.3s var(--ease-out) 3.2s backwards;
+}
+
+.city__lights { position: absolute; inset: 0; width: 100%; height: 100%; fill: var(--lamp); }
+.city__lights g { animation: city-light 0.35s linear calc(3.3s + var(--step) * 0.12s) backwards; }
+.city__lights path { fill: none; stroke: var(--ink); stroke-width: 2.6; stroke-linecap: round; }
+
+.city__beam {
+  position: absolute;
+  left: 18%;
+  bottom: 25%;
+  width: calc(var(--w) * 0.36);
+  height: 90cqh;
+  margin-left: calc(var(--w) * -0.18);
+  background: var(--lamp-light);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  opacity: 0.13;
+  transform: rotate(-24deg);
+  transform-origin: 50% 100%;
+  animation: city-beam 2.2s ease-in-out 3.4s backwards;
+}
+.city__beam--right { --side: -1; left: 83%; transform: rotate(24deg); }
+
+.city__title {
+  position: absolute;
+  bottom: 97%;
+  left: calc(50% - 50cqw);
+  width: 100cqw;
+  color: var(--lamp);
+  font-size: min(22cqh, 42cqw, 92cqw / (var(--chars) * 0.36));
+  line-height: 1;
+  text-align: center;
+  white-space: nowrap;
+  animation: city-title-rise 0.95s cubic-bezier(0.2, 1.15, 0.35, 1) 4.1s backwards;
+}
+
+.city__footer {
+  position: absolute;
+  inset: calc(57cqh + var(--w) * 0.1) 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 16px max(18px, env(safe-area-inset-bottom));
+}
+.city__footer p { margin-block: auto; font-size: 20px; line-height: 1.35; text-align: center; animation: city-text-in 0.5s var(--ease-out) 4.8s backwards; }
+.city__footer p span { display: block; font-weight: 700; }
+.city__footer .gameover__actions { width: 100%; max-width: 480px; animation: city-text-in 0.5s var(--ease-out) 5s backwards; }
+
+@media (max-height: 480px) {
+  .city__footer p { font-size: 16px; }
+  .city__footer p span { display: inline; }
+}
+
+@keyframes city-fly {
+  from { transform: translateY(80cqh); }
+}
+@keyframes city-slam {
+  from { transform: translate(var(--dx), var(--dy)) rotate(var(--tilt)) scale(1.12); }
+  70% { transform: translate(calc(var(--dx) * 1.25), calc(var(--dy) * 1.12)) rotate(var(--tilt)) scale(1.2); }
+}
+@keyframes city-shake {
+  20% { transform: translate(-7px, 4px); }
+  45% { transform: translate(6px, -4px); }
+  70% { transform: translate(-3px, 2px); }
+}
+@keyframes city-spark {
+  from { opacity: 1; transform: scale(0.4, 0.7); }
+  60% { opacity: 1; }
+  to { opacity: 0; transform: scale(1.5, 1.15); }
+}
+@keyframes city-label-drop {
+  15% { transform: translateY(-5px); }
+  to { transform: translateY(80cqh) rotate(var(--spin)); visibility: hidden; }
+}
+@keyframes city-cards-out {
+  from, 90% { visibility: visible; opacity: 1; }
+  99% { visibility: visible; opacity: 0; }
+}
+@keyframes city-grow {
+  from { opacity: 0; scale: 0.94; }
+  22% { opacity: 1; scale: 0.94; }
+}
+@keyframes city-light {
+  from { opacity: 0; }
+  30% { opacity: 1; }
+  45% { opacity: 0.2; }
+}
+@keyframes city-moonrise {
+  from { transform: translateY(160%); }
+}
+@keyframes city-beam {
+  from { opacity: 0; transform: rotate(calc(var(--side, 1) * -70deg)); }
+  60% { transform: rotate(calc(var(--side, 1) * 12deg)); }
+}
+/* Le mot attend caché : sans ça on le verrait entre les immeubles */
+@keyframes city-title-rise {
+  from { visibility: hidden; transform: translateY(calc(var(--w) * 0.36)); }
+  1% { visibility: visible; }
+}
+@keyframes city-text-in {
+  from { opacity: 0; transform: translateY(20px); }
+}
+@keyframes city-appear {
+  from { opacity: 0; }
+}

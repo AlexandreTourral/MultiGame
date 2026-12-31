@@ -76,7 +76,7 @@ Chaque manche se joue en **6 actions par joueuse** (tour à tour) :
 La manche se termine quand les deux mains sont vides (6 actions chacune). On distribue ensuite 5 nouvelles cartes chacune, et l'autre joueuse commence la manche suivante.
 
 ### Victoire immédiate
-Si une joueuse réunit les **3 cartes VILLE** dans ses cartes récupérées, elle **gagne immédiatement** (sans calcul de score).
+Si une joueuse réunit les **3 cartes Quartier** dans ses cartes récupérées, elle **gagne immédiatement** (sans calcul de score).
 
 ### Fin de partie (après 4 manches)
 **Calcul des points :**
@@ -84,7 +84,7 @@ Si une joueuse réunit les **3 cartes VILLE** dans ses cartes récupérées, ell
 - Chaque **série de 4 Soutiens différents** = +5 points bonus
 - Cartes **Alliance** : ajoutent leurs points
 - Cartes **Trahison** : soustraient leurs points
-- Cartes **Ville** : valent 0 points
+- Cartes **Quartier** : valent 0 points
 
 La joueuse avec le total le plus élevé gagne. En cas d'égalité : majorité des Caïd (8 pts), puis des Sbires, des Pickpockets et des Informateurs.
 
@@ -102,5 +102,5 @@ La joueuse avec le total le plus élevé gagne. En cas d'égalité : majorité d
 | Trahison | -1 pt | 3 |
 | Trahison | -2 pts | 3 |
 | Trahison | -3 pts | 3 |
-| Ville | 0 pts (win!) | 3 |
+| Quartier | 0 pts (win!) | 3 |
 | **Total** | | **45** |

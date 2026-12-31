@@ -6,6 +6,6 @@ export interface Card {
   type: CardType;
   soutienType?: SoutienType;
   pointValue?: number;
-  /** Cartes VILLE uniquement : laquelle des 3 parties du panorama. */
+  /** Cartes VILLE (« Quartier » à l'écran) uniquement : laquelle des 3 parties du panorama. */
   variant?: 1 | 2 | 3;
 }

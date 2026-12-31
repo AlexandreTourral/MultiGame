@@ -51,7 +51,7 @@ export function ScoreTable({ mine, theirs, myName, theirName, asHarvestTarget, a
     },
     {
       id: 'VILLE',
-      label: 'Ville',
+      label: 'Quartiers',
       mine: { value: `${a.ville}/3`, tone: 'none' },
       theirs: { value: `${b.ville}/3`, tone: 'none' },
     },

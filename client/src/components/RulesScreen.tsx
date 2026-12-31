@@ -9,7 +9,7 @@ const LINE: Card[] = [
   { id: 'r4', type: 'ALLIANCE', pointValue: 3 },
   { id: 'r5', type: 'SOUTIEN', soutienType: 'INFORMATEUR' },
 ];
-const VILLES: Card[] = ([1, 2, 3] as const).map((variant) => ({ id: `v${variant}`, type: 'VILLE', variant }));
+const QUARTIERS: Card[] = ([1, 2, 3] as const).map((variant) => ({ id: `v${variant}`, type: 'VILLE', variant }));
 const SCORING: { card: Card; title: string; text: string }[] = [
   {
     card: { id: 's1', type: 'SOUTIEN', soutienType: 'CAID' },
@@ -66,11 +66,11 @@ export function RulesScreen({ onBack }: { onBack: () => void }) {
       <section>
         <h2 className="title title--section">Gagner sur-le-champ</h2>
         <div className="rules__cards">
-          {VILLES.map((card) => (
+          {QUARTIERS.map((card) => (
             <GameCard key={card.id} card={card} />
           ))}
         </div>
-        <p>Réunis les 3 cartes Ville et la partie s’arrête : tu as gagné.</p>
+        <p>Réunis les 3 quartiers et la ville t’appartient : la partie s’arrête, tu as gagné.</p>
       </section>
 
       <section>
@@ -88,7 +88,7 @@ export function RulesScreen({ onBack }: { onBack: () => void }) {
 
       <section>
         <h2 className="title title--section">À savoir</h2>
-        <p>3 cartes sont retirées au hasard avant la partie. Il peut donc manquer une Ville !</p>
+        <p>3 cartes sont retirées au hasard avant la partie. Il peut donc manquer un Quartier !</p>
         <p>
           En cas d’égalité aux points, la majorité de Caïds départage, puis celle de Sbires, de Pickpockets et
           d’Informateurs.
